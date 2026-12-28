@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.9.0
+- The class menu can start a character over from level 1. You choose the first class, your attributes and all of your levels again. See Starting over in the README.
+- The class menu notices when the console has made a character anew, and forgets the classes from before.
+
+## 0.8.0
+- Abilities that are attacks are moves now: the character turns to the enemy, leaps to him and strikes. Sarlacc Sweep is a spin, Mighty Swing one big blow, and so on.
+- Double Attack, Triple Attack and Accelerated Strike are strikes that you start yourself: two, three and four. Before, they changed your next hits, and that did not fit Jedi Academy combat.
+- An ability finds its enemy by itself. Before, one against an enemy cost Force points and did nothing when nobody was under the crosshair.
+- Abilities do not hold up your hand for a second any more. That blocked your attacks.
+- In Classic combat all abilities are in the boxes at the bottom left.
+- Companions use attack abilities too, and the menus have a button for each member of the party.
+- There is a version for KOTOR I.
+
+## 0.7.0
+- Feats have a menu of their own. A bonus feat of a class only buys feats from the list of that class. The feat at the first level and at every third level buys any feat.
+- Force powers come from the feat Force Training, which you can take six times. Characters who are not Jedi can take it too, after Force Sensitive.
+- 135 more feats: the general feats of the books that make sense in this game. FEATS.md lists them.
+- 39 new Force powers. POWERS.md lists them.
+- 39 more talents, and 13 trees of the later books: Jedi Battlemaster, Jedi Healer, Light Side, Guardian Spirit, Ambusher, Mercenary, Trooper, Mandalorian Warrior, Unpredictable, Opportunist, Recklessness, Assassin, Fencing.
+- The level-up screen does not ask for feats and powers any more.
+- An ability that needs a badly hurt enemy costs nothing when the enemy is not hurt enough, and says so.
+
 ## 0.6.0
 - There is no pause any more between two steps down the condition track.
 - Small hits add up to the damage threshold. Before, hits in Jedi Academy combat almost never reached it. There is a setting for this.

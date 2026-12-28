@@ -22,7 +22,7 @@ int StartingConditional()
     if (n < 5) return TRUE;
 
     // Only a Jedi can take the classes of the Jedi and the Sith.
-    if (!HeldOf(oWho, 5, 13)) return FALSE;
+    if (!HeldOf(oWho, 5, 13) && !GetGlobalBoolean("SGE_JEDI_" + Slot(oWho)) && !IsExile(oWho)) return FALSE;
     if (n < 8) return TRUE;
 
     // The prestige classes have the same conditions as in the original game.

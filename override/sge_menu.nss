@@ -1,5 +1,7 @@
 // The class menu opens. The rules cast it like a power, when the player presses the key and
 // once at the start of a new game. Then the first number of the place is 1.
+#include "sge_new"
+
 void main()
 {
     object oWho = GetPartyMemberByIndex(0);
@@ -11,6 +13,8 @@ void main()
         SetGlobalNumber("SGE_START", 1);
     }
     else SetGlobalNumber("SGE_START", 0);
-    AssignCommand(oWho, ClearAllActions());
-    AssignCommand(oWho, ActionStartConversation(oWho, "sge_class", TRUE, CONVERSATION_TYPE_CINEMATIC, TRUE));
+    NoteJedi(oWho);
+    if (Dropped(oWho)) PutInOrder(oWho);
+    if (CanDo(20)) Tell();
+    OpenMenu(oWho);
 }

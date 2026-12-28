@@ -1,7 +1,7 @@
 [mod]
 id = "saga-edition"
 name = "Saga Edition Rules"
-version = "0.6.0"
+version = "0.9.0"
 game = "tsl"
 engine_api = "0.3"
 description = "Brings rules of Star Wars Saga Edition to KOTOR II: the condition track, defenses that grow with the level, the second wind, talents and feats, the noble, and as many classes for one character as you like."
@@ -23,7 +23,7 @@ sync = "all_peers"
 places = []
 
 [components.talents]
-max = 280
+max = 388
 sync = "authority_only"
 places = []
 
@@ -38,6 +38,8 @@ rows = [
     "spells.SGE_DO",
     "spells.SGA_RESILIENCE",
     "classes.SGE_NOBLE",
+    "feat.SGE_TECH_SPECIALIST",
+    "spells.SGN_ANY_8",
 ]
 
 [wasm.hooks]
@@ -45,6 +47,7 @@ kjk_on_damage = 100
 kjk_on_action = 0
 kjk_tick = 0
 kjk_component_tick = 0
+kjk_move_tick = 0
 
 [view_wasm]
 module = "view.wasm"
@@ -64,6 +67,12 @@ tag = 3
 name = "Saga Edition (used by the mod)"
 kind = "action"
 tag = 1
+
+# And this one about twelve times a second: the moves of the abilities.
+[inputs.saga_beat]
+name = "Saga Edition: moves (used by the mod)"
+kind = "action"
+tag = 2
 
 [inputs.learn]
 name = "Talents: learn (used by the mod)"
@@ -94,6 +103,84 @@ pause_policy = "run_zero_dt"
 name = "Stats: open (used by the mod)"
 kind = "action"
 tag = 13
+pause_policy = "run_zero_dt"
+
+[inputs.ui_feats]
+name = "Feats: open (used by the mod)"
+kind = "action"
+tag = 14
+pause_policy = "run_zero_dt"
+
+[inputs.ui_powers]
+name = "Force powers: open (used by the mod)"
+kind = "action"
+tag = 15
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree8]
+name = "Talents: tree 9 (used by the mod)"
+kind = "action"
+tag = 58
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree9]
+name = "Talents: tree 10 (used by the mod)"
+kind = "action"
+tag = 59
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree10]
+name = "Talents: tree 11 (used by the mod)"
+kind = "action"
+tag = 60
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree11]
+name = "Talents: tree 12 (used by the mod)"
+kind = "action"
+tag = 61
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree12]
+name = "Talents: tree 13 (used by the mod)"
+kind = "action"
+tag = 62
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree13]
+name = "Talents: tree 14 (used by the mod)"
+kind = "action"
+tag = 63
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree14]
+name = "Talents: tree 15 (used by the mod)"
+kind = "action"
+tag = 64
+pause_policy = "run_zero_dt"
+
+[inputs.ui_tree15]
+name = "Talents: tree 16 (used by the mod)"
+kind = "action"
+tag = 65
+pause_policy = "run_zero_dt"
+
+[inputs.ui_who0]
+name = "Talents: party member 1 (used by the mod)"
+kind = "action"
+tag = 66
+pause_policy = "run_zero_dt"
+
+[inputs.ui_who1]
+name = "Talents: party member 2 (used by the mod)"
+kind = "action"
+tag = 67
+pause_policy = "run_zero_dt"
+
+[inputs.ui_who2]
+name = "Talents: party member 3 (used by the mod)"
+kind = "action"
+tag = 68
 pause_policy = "run_zero_dt"
 
 [inputs.ui_tab0]
@@ -311,7 +398,7 @@ sim_relevant = true
 kind = "bool"
 default = true
 label = "Companions use their abilities"
-description = "Companions use the abilities of their talents on their own in a fight, when they help the party."
+description = "Companions use the abilities on their own in a fight, those that help the party and those that attack."
 sim_relevant = true
 
 [settings.enemy_talents]

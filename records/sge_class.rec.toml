@@ -14,14 +14,16 @@ Skippable = 1
 ConversationType = 0
 
 StartingList = { add = [
-    { __struct_id = 0, Index = 0, Active = "sge_c_can", Param1 = 100 },
-    { __struct_id = 1, Index = 1, Active = "sge_c_can", Param1 = 101, Not = 1 },
-    { __struct_id = 2, Index = 32, Active = "" },
+    { __struct_id = 0, Index = 42, Active = "sge_n_can", Param1 = 20 },
+    { __struct_id = 1, Index = 0, Active = "sge_c_can", Param1 = 100 },
+    { __struct_id = 2, Index = 1, Active = "sge_c_can", Param1 = 101, Not = 1 },
+    { __struct_id = 3, Index = 32, Active = "" },
 ] }
 
 EntryList = { add = [
     { __struct_id = 0, Speaker = "", Listener = "", Text = { text = "Your next level is already in a class that you chose. Take that level first. After that you can choose again." }, RepliesList = [
-        { __struct_id = 0, Index = 30, Active = "", IsChild = 0 },
+        { __struct_id = 0, Index = 63, Active = "sge_n_can", Param1 = 21, IsChild = 0 },
+        { __struct_id = 1, Index = 30, Active = "", IsChild = 0 },
     ] },
     { __struct_id = 1, Speaker = "", Listener = "", Text = { text = "You can take every level in another class, and you keep everything that you learned before. Which class do you want for your next level, and for the levels after it?" }, RepliesList = [
         { __struct_id = 0, Index = 0, Active = "sge_c_can", Param1 = 0, Param2 = { ref_row = "classes:Soldier" }, IsChild = 0 },
@@ -54,7 +56,8 @@ EntryList = { add = [
         { __struct_id = 27, Index = 27, Active = "sge_c_can", Param1 = 11, Param2 = { ref_row = "classes:SithMarauder" }, IsChild = 0 },
         { __struct_id = 28, Index = 28, Active = "sge_c_can", Param1 = 12, Param2 = { ref_row = "classes:SithLord" }, IsChild = 0 },
         { __struct_id = 29, Index = 29, Active = "sge_c_can", Param1 = 13, Param2 = { ref_row = "classes:SithAssassin" }, IsChild = 0 },
-        { __struct_id = 30, Index = 30, Active = "", IsChild = 0 },
+        { __struct_id = 30, Index = 63, Active = "sge_n_can", Param1 = 21, IsChild = 0 },
+        { __struct_id = 31, Index = 30, Active = "", IsChild = 0 },
     ] },
     { __struct_id = 2, Speaker = "", Listener = "", Text = { text = "A soldier wins fights. The best vitality and attack of all, every weapon and every armor, and talents that hit so hard that nobody shrugs it off." }, RepliesList = [
         { __struct_id = 0, Index = 31, Active = "", IsChild = 0 },
@@ -184,6 +187,65 @@ EntryList = { add = [
         { __struct_id = 4, Index = 12, Active = "", IsChild = 0 },
         { __struct_id = 5, Index = 62, Active = "", IsChild = 0 },
     ] },
+    { __struct_id = 33, Speaker = "", Listener = "", Text = { text = "You keep your experience, your things and everything that the story gave you. You lose your levels, your talents, your feats, your Force powers and your skills, and get the points for them again with each level. In which class do you want to have your first level?" }, RepliesList = [
+        { __struct_id = 0, Index = 64, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 65, Active = "", IsChild = 0 },
+        { __struct_id = 2, Index = 66, Active = "", IsChild = 0 },
+        { __struct_id = 3, Index = 67, Active = "", IsChild = 0 },
+        { __struct_id = 4, Index = 68, Active = "", IsChild = 0 },
+        { __struct_id = 5, Index = 69, Active = "sge_n_can", Param1 = 22, IsChild = 0 },
+        { __struct_id = 6, Index = 70, Active = "sge_n_can", Param1 = 22, IsChild = 0 },
+        { __struct_id = 7, Index = 71, Active = "sge_n_can", Param1 = 22, IsChild = 0 },
+        { __struct_id = 8, Index = 30, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 34, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel soldier 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 35, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel scout 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 36, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel scoundrel 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 37, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel sge_noble 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 38, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel techspecialist 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 39, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel jediguardian 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 40, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel jediconsular 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 41, Speaker = "", Listener = "", Text = { text = "Save your game first. Then leave this conversation, open the console and type this line:\n\nlevel jedisentinel 1\n\nPress Enter and close the console. After a moment this menu comes back by itself, and you choose your attributes. If the console does not open, give it a key in Options, under Key Mapping." }, RepliesList = [
+        { __struct_id = 0, Index = 72, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 73, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 42, Speaker = "", Listener = "", Text = { text = "You start over. Choose your attributes. Points left: <CUSTOM4716>.\n\nStrength <CUSTOM4710>, Dexterity <CUSTOM4711>, Constitution <CUSTOM4712>, Intelligence <CUSTOM4713>, Wisdom <CUSTOM4714>, Charisma <CUSTOM4715>." }, RepliesList = [
+        { __struct_id = 0, Index = 74, Active = "sge_n_can", Param1 = 0, IsChild = 0 },
+        { __struct_id = 1, Index = 75, Active = "sge_n_can", Param1 = 1, IsChild = 0 },
+        { __struct_id = 2, Index = 76, Active = "sge_n_can", Param1 = 2, IsChild = 0 },
+        { __struct_id = 3, Index = 77, Active = "sge_n_can", Param1 = 3, IsChild = 0 },
+        { __struct_id = 4, Index = 78, Active = "sge_n_can", Param1 = 4, IsChild = 0 },
+        { __struct_id = 5, Index = 79, Active = "sge_n_can", Param1 = 5, IsChild = 0 },
+        { __struct_id = 6, Index = 80, Active = "sge_n_can", Param1 = 6, IsChild = 0 },
+        { __struct_id = 7, Index = 81, Active = "sge_n_can", Param1 = 7, IsChild = 0 },
+        { __struct_id = 8, Index = 82, Active = "sge_n_can", Param1 = 8, IsChild = 0 },
+        { __struct_id = 9, Index = 83, Active = "sge_n_can", Param1 = 9, IsChild = 0 },
+        { __struct_id = 10, Index = 84, Active = "sge_n_can", Param1 = 10, IsChild = 0 },
+        { __struct_id = 11, Index = 85, Active = "sge_n_can", Param1 = 11, IsChild = 0 },
+        { __struct_id = 12, Index = 86, Active = "", IsChild = 0 },
+        { __struct_id = 13, Index = 87, Active = "", IsChild = 0 },
+    ] },
 ] }
 
 ReplyList = { add = [
@@ -312,4 +374,75 @@ ReplyList = { add = [
         { __struct_id = 0, Index = 1, Active = "", IsChild = 0 },
     ] },
     { __struct_id = 62, Listener = "", Text = { text = "I never stopped being a Jedi." } },
+    { __struct_id = 63, Listener = "", Text = { text = "I want to start over from level 1 and choose all my levels again." }, EntriesList = [
+        { __struct_id = 0, Index = 33, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 64, Listener = "", Text = { text = "Soldier" }, EntriesList = [
+        { __struct_id = 0, Index = 34, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 65, Listener = "", Text = { text = "Scout" }, EntriesList = [
+        { __struct_id = 0, Index = 35, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 66, Listener = "", Text = { text = "Scoundrel" }, EntriesList = [
+        { __struct_id = 0, Index = 36, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 67, Listener = "", Text = { text = "Noble" }, EntriesList = [
+        { __struct_id = 0, Index = 37, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 68, Listener = "", Text = { text = "Technician" }, EntriesList = [
+        { __struct_id = 0, Index = 38, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 69, Listener = "", Text = { text = "Jedi Guardian" }, EntriesList = [
+        { __struct_id = 0, Index = 39, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 70, Listener = "", Text = { text = "Jedi Consular" }, EntriesList = [
+        { __struct_id = 0, Index = 40, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 71, Listener = "", Text = { text = "Jedi Sentinel" }, EntriesList = [
+        { __struct_id = 0, Index = 41, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 72, Listener = "", Text = { text = "I will type it now." }, Script = "sge_n_do", ActionParam1 = 14 },
+    { __struct_id = 73, Listener = "", Text = { text = "Another class." }, EntriesList = [
+        { __struct_id = 0, Index = 33, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 74, Listener = "", Text = { text = "Strength +1" }, Script = "sge_n_do", ActionParam1 = 0, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 75, Listener = "", Text = { text = "Strength -1" }, Script = "sge_n_do", ActionParam1 = 1, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 76, Listener = "", Text = { text = "Dexterity +1" }, Script = "sge_n_do", ActionParam1 = 2, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 77, Listener = "", Text = { text = "Dexterity -1" }, Script = "sge_n_do", ActionParam1 = 3, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 78, Listener = "", Text = { text = "Constitution +1" }, Script = "sge_n_do", ActionParam1 = 4, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 79, Listener = "", Text = { text = "Constitution -1" }, Script = "sge_n_do", ActionParam1 = 5, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 80, Listener = "", Text = { text = "Intelligence +1" }, Script = "sge_n_do", ActionParam1 = 6, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 81, Listener = "", Text = { text = "Intelligence -1" }, Script = "sge_n_do", ActionParam1 = 7, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 82, Listener = "", Text = { text = "Wisdom +1" }, Script = "sge_n_do", ActionParam1 = 8, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 83, Listener = "", Text = { text = "Wisdom -1" }, Script = "sge_n_do", ActionParam1 = 9, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 84, Listener = "", Text = { text = "Charisma +1" }, Script = "sge_n_do", ActionParam1 = 10, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 85, Listener = "", Text = { text = "Charisma -1" }, Script = "sge_n_do", ActionParam1 = 11, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 86, Listener = "", Text = { text = "Set all of them to 8." }, Script = "sge_n_do", ActionParam1 = 12, EntriesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 87, Listener = "", Text = { text = "Done." }, Script = "sge_n_do", ActionParam1 = 13 },
 ] }

@@ -1,6 +1,6 @@
 # The talents
 
-All 189 talents in 37 trees. What a talent needs is in brackets. The 56 talents with the word *Ability* are used like a Force power. All the others work on their own.
+All 228 talents in 50 trees. What a talent needs is in brackets. The 77 talents with the word *Ability* are used like a Force power. All the others work on their own.
 
 ## Consular
 
@@ -10,6 +10,9 @@ For Jedi.
 - **Master Negotiator** (level 5, Adept Negotiator). An enemy who loses heart because of Adept Negotiator moves two steps and not one.
 - **Force Persuasion** (Adept Negotiator). The Force speaks through you. Your Wisdom counts as well as your Charisma when you talk an enemy down.
 - **Skilled Advisor**. You advise yourself and your friends: +4 to the skills Persuade, Security, Computer Use and Repair for a minute. *Ability: ready again after 60 seconds.*
+- **Adversary Lore**. You know how they fight. An enemy has -2 to Defense for 15 seconds. *Ability: ready again after 15 seconds.*
+- **Know Weakness** (Adversary Lore). Attacks against somebody who is down the condition track deal 3 more damage.
+- **Force of Will**. +2 to all saving throws.
 
 ## Guardian
 
@@ -21,6 +24,7 @@ For Jedi.
 - **Battle Meditation**. You join your friends through the Force. The whole party has +1 to attack for the rest of the fight. *Ability: costs 20 Force points, ready again after 60 seconds.*
 - **Elusive Target**. You are hard to hit in a crowd: +2 to Defense while an enemy stands next to you.
 - **Force Intuition**. The Force warns you. You have +2 to Defense and attack in the first 10 seconds of every fight.
+- **Guardian Strike**. An enemy looks only at you: -3 to attack for 8 seconds. *Ability: ready again after 12 seconds.*
 
 ## Sentinel
 
@@ -44,6 +48,7 @@ For Jedi.
 - **Redirect Shot** (base attack bonus 5, Deflect). A shot that you stop with Deflect goes back to the one who fired it.
 - **Lightsaber Throw**. You throw your lightsaber at an enemy, and it comes back to you. It deals 10 damage plus your level. *Ability: ready again after 12 seconds.*
 - **Lightsaber Specialization** (level 3). +2 damage with a lightsaber.
+- **Riposte** (base attack bonus 5, Block). You answer their blows: +3 to attack and damage for 6 seconds. *Ability: ready again after 18 seconds.*
 
 ## Duelist
 
@@ -375,3 +380,102 @@ For scoundrels, nobles. From level 7.
 - **Attract Minion** (level 7). People work for you. They send you 3,000 credits when you learn this.
 - **Impel Ally I** (level 7). You drive a friend on: the member of your party next to you is 50 percent faster for 9 seconds. *Ability: ready again after 12 seconds.*
 - **Impel Ally II** (level 7, Impel Ally I). The member of your party next to you gets an extra attack in every round for 9 seconds. *Ability: ready again after 20 seconds.*
+
+## Jedi Battlemaster
+
+For Jedi. From level 7.
+
+- **Jedi Battle Commander** (level 7, Battle Meditation). You lead from the front: +2 to attack for the whole party for 20 seconds. *Ability: costs 15 Force points, ready again after 45 seconds.*
+- **Defensive Circle** (level 7, Jedi Battle Commander). Back to back: the whole party has +2 to Defense for 20 seconds. *Ability: costs 15 Force points, ready again after 45 seconds.*
+- **Force Revive** (level 7, Jedi Battle Commander). The member of your party who needs it most heals 30 points plus your level. Once in every fight. *Ability: once in every fight.*
+
+## Jedi Healer
+
+For Jedi.
+
+- **Healing Boost**. What you heal with an ability or a new Force power heals half your level more.
+- **Soothe**. You take the pain away: the member of your party who needs it most climbs two steps up the condition track. *Ability: costs 10 Force points, ready again after 18 seconds.*
+
+## Light Side
+
+For Jedi, in the tab FORCE.
+
+- **At Peace**. You are calm: +3 to Defense and to all saving throws, and -3 to attack, for 15 seconds. *Ability: ready again after 30 seconds.*
+- **Focused Attack**. Your attacks deal 3 more damage to those who have fallen to the dark side.
+- **Surge of Light** (Focused Attack). You get 30 Force points back. Once in every fight. *Ability: once in every fight.*
+
+## Guardian Spirit
+
+For Jedi, in the tab FORCE.
+
+- **Guardian Spirit**. Somebody watches over you: +1 to all saving throws and to Defense while you have half of your vitality or less.
+- **Manifest Guardian Spirit** (Guardian Spirit). Your guardian appears. The whole party has +1 to attack and +2 to saving throws for 30 seconds. *Ability: ready again after 60 seconds.*
+
+## Ambusher
+
+For soldiers.
+
+- **Ambush Specialist**. +2 to attack in the first 10 seconds of every fight.
+- **Destructive Ambusher** (Ambush Specialist). +4 damage in the first 10 seconds of every fight.
+
+## Mercenary
+
+For soldiers.
+
+- **Combined Fire** (Coordinated Attack). The whole party deals 3 more damage to an enemy for 15 seconds. *Ability: ready again after 20 seconds.*
+- **Dirty Fighting**. Attacks against somebody who is down the condition track deal 2 more damage.
+- **Ruthless** (Dirty Fighting). +2 damage.
+- **Mercenary's Grit**. +2 to attack and damage while you are down the condition track.
+
+## Trooper
+
+For soldiers.
+
+- **Comrades in Arms**. You fight better together: +1 to attack for the whole party for 30 seconds. *Ability: ready again after 45 seconds.*
+- **Phalanx**. The whole party has +2 to Defense for 10 seconds. *Ability: ready again after 30 seconds.*
+
+## Mandalorian Warrior
+
+For soldiers. From level 7.
+
+- **Mandalorian Advance** (level 7). You are twice as fast for 6 seconds. Once in every fight. *Ability: once in every fight.*
+- **Mandalorian Ferocity** (level 7). +6 damage for 6 seconds. Once in every fight. *Ability: once in every fight.*
+- **Mandalorian Glory** (level 7). +5 to attack for 8 seconds. Once in every fight. *Ability: once in every fight.*
+
+## Unpredictable
+
+For scouts.
+
+- **Aggressive Surge**. Your second wind also gives you +3 to attack and damage for 8 seconds.
+- **Fade Away**. You step out of the line of fire: +4 to Defense and 30 percent faster for 5 seconds. *Ability: ready again after 18 seconds.*
+
+## Opportunist
+
+For scoundrels.
+
+- **Advantageous Opening**. Attacks against somebody who is open deal 3 more damage.
+- **Retribution**. +2 to attack while a member of your party is down.
+- **Vindication** (Retribution). +4 damage while a member of your party is down.
+
+## Recklessness
+
+For scoundrels.
+
+- **Find Openings**. You see the gap: +4 to attack for 5 seconds. *Ability: ready again after 14 seconds.*
+- **Risk for Reward** (Find Openings). +2 damage and -1 to Defense.
+- **Trick Step**. You fool an enemy with your feet. If your words beat its Will, it is open for 6 seconds. *Ability: ready again after 12 seconds.*
+
+## Assassin
+
+For scouts, scoundrels. From level 7.
+
+- **Murderous Arts I** (level 7). Attacks against somebody who is down the condition track deal 3 more damage.
+- **Sniping Assassin** (level 7). +4 damage while you have stood still for 2 seconds.
+
+## Fencing
+
+For nobles.
+
+- **Noble Fencing Style**. You fight with style: +1 to attack and Defense in melee.
+- **Demoralizing Defense** (Noble Fencing Style). You make it look easy. An enemy has -5 to attack for 6 seconds. *Ability: ready again after 16 seconds.*
+- **Personal Affront** (base attack bonus 5, Noble Fencing Style). That was a mistake: +3 to attack and damage for 8 seconds. *Ability: ready again after 24 seconds.*

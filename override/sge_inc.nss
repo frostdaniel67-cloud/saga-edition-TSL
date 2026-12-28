@@ -31,6 +31,9 @@ string Slot(object oWho)
     return "12";
 }
 
+// The Exile of KOTOR II is always a Jedi.
+int IsExile(object oWho) { return oWho == GetFirstPC(); }
+
 int Bit(int n)
 {
     int nBit = 1;
@@ -58,6 +61,13 @@ int Place(int nRow)
     if (nRow == 14) return 11;
     if (nRow == 15) return 12;
     if (nRow == 16) return 13;
+    return -1;
+}
+
+// The place of a class of this mod that somebody can start with, or -1.
+int NewPlace(int nRow)
+{
+    if (nRow == ROW_CLASSES_SGE_NOBLE) return 3;
     return -1;
 }
 

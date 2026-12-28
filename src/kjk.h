@@ -19,19 +19,22 @@ typedef struct {
     u32 wind_at;    // when the second wind is ready again
     u16 heal;       // vitality that still has to come back, in tenths
     i16 fp;         // Force points that still have to come back, in tenths
-    u32 moved;      // when the character last moved down the track
+    u32 hold;       // until when it stands still, because it does a move
     u16 sum;        // the damage of the attack that lands now, in tenths of a point
     u16 sum_at;     // when that attack began (ms, the low 16 bits)
 } Saga;
 _Static_assert(sizeof(Saga) == 32, "Saga");
-enum { SG_PARTY = 1, SG_KNOWN = 2, SG_FLOORED = 4, SG_HIT = 8, SG_SURGE = 16, SG_TALENT = 32 };
+enum { SG_PARTY = 1, SG_KNOWN = 2, SG_FLOORED = 4, SG_HIT = 8, SG_SURGE = 16, SG_TALENT = 32, SG_FEAT = 64, SG_POWER = 128 };
 
 // What the talents need to remember. Only the host has it.
-enum { BUFFS = 10, FLARES = 4, WAITS = 10, KNOWN32 = 7 };
+#include "feats.h"
+enum { BUFFS = 10, FLARES = 4, WAITS = 16, QUEUE = 16 };
 typedef struct { u32 until; i8 ac, attack, save, damage; } Buff;
+// An ability that a character is about to do, or a blow of it that is about to land.
+typedef struct { u32 at, target; u8 act, stage, left, pad; } Move;
 typedef struct {
-    u32 has[KNOWN32];     // a bit for each feat in feats.h
-    u32 learns[KNOWN32];  // talents that the player chose while the game was paused
+    u32 has[HAS32];       // a bit for each thing of this mod in feats.h
+    u16 learns[QUEUE];    // what the player chose while the game was paused: its number plus 1
     Buff buff[BUFFS];     // changes that end after some time
     u8 buff_of[BUFFS];    // the ability of each of them plus 1
     u8 level, read_at;    // the level at which `has` was read, and how often it was not read since
@@ -58,44 +61,58 @@ typedef struct {
     u8 reasons;      // why the attack that lands now has moved the character already
     i8 charisma;
     u8 more;         // TM_*
-    u8 flare[FLARES]; // talents that did something to the character: the talent plus 1
+    u16 flare[FLARES]; // talents that did something to the character: the talent plus 1
     u16 pool;        // small hits that add up to the damage threshold, in tenths of a point
     u32 pool_until;  // when they are forgotten
     u8 window;       // for how many seconds, from the player's setting
-    u8 pad[3];
+    u8 soak;         // how much less damage each attack does until soak_until
+    u8 name, asked_name;  // the number of its name in NAMES plus 1
+    Move moves[3];
+    u32 page_of;     // whom the menus of this player are about
+    u32 busy_until;  // a move is running
+    u32 moved;       // when it last moved down the condition track
+    u32 next_alone;  // when a companion may use the next ability
 } Talents;
-_Static_assert(sizeof(Talents) == 280, "Talents");
+_Static_assert(sizeof(Talents) == 388, "Talents");
 enum { TL_OPEN = 1, TL_DARK = 2, TL_FELL = 4, TL_SPARED = 8, TL_FAITH = 16, TL_ZEAL = 32, TL_DROID = 64, TL_ASKED = 128 };
 enum { TM_SABER = 1, TM_SLOW = 2, TM_RUNS = 4, TM_EXTRA = 8, TM_PARTY = 16, TM_MELEE_HIT = 32, TM_FIGHTS = 64, TM_HEARD = 128 };
 enum { OW_FAVOR = 1, OW_REDIRECT = 2, OW_WARRIOR = 4 };
 
 // What the rules tell the player's screen. The number is the tag of the notice.
 // 1: the talent menu, when a button of it was pressed.
-typedef struct { u32 has[KNOWN32]; u8 slots[6], general, classes, level, bab, button, droid; } Info;
-_Static_assert(sizeof(Info) == 40, "Info");
+// `slots` are the talent points of each class, and `bonus` the bonus feats. `given` are the feats
+// of the game that a class gave by itself, which cost nothing.
+typedef struct {
+    u32 has[KNOWN32], given[GAME32];
+    u8 slots[6], general, classes, level, bab, button, droid;
+    u8 bonus[6], feats, powers;  // any feat, and how many Force powers there are to choose in all
+    u8 score[6], marks, chosen;  // `marks`: feats of a list of some class that a point for any feat paid for
+    u8 party[4];  // who is in the party: 1 the player, 2 somebody without a known name, and from 3 on NAMES; `chosen` is the one of them that the page is about
+} Info;
+_Static_assert(sizeof(Info) == 116, "Info");
 // 2: what became of an ability of the player.
 typedef struct { u16 feat, what, seconds, pad; } Said;
-enum { SAY_NOT_READY = 1, SAY_FAILED, SAY_WORKED, SAY_NOBODY, SAY_HEALTHY };
+enum { SAY_NOT_READY = 1, SAY_FAILED, SAY_WORKED, SAY_NOBODY, SAY_HEALTHY, SAY_NO_SABER };
 // 3: what runs on whom, four times a second. A talent, or one of X_*.
-typedef struct { u32 who; u8 feat, seconds, bad, pad; } Runs;
+typedef struct { u32 who; u16 feat; u8 seconds, bad; } Runs;
 enum { MOST_RUNS = 24 };
 typedef struct { u32 count; Runs runs[MOST_RUNS]; } Live;
 // 4: something just happened to somebody, and it has to be seen.
-typedef struct { u32 who, by; u8 feat, what, pad[2]; } Flash;
+typedef struct { u32 who, by; u16 feat; u8 what, pad; } Flash;
 enum { FLASH_USED = 1, FLASH_ON, FLASH_SAVED, FLASH_PASSIVE };
 enum { MOST_FLASHES = 14 };
 typedef struct { u32 count; Flash flash[MOST_FLASHES]; } Flashes;
 // 5: the page of numbers.
-typedef struct { u8 feat, seconds; i8 ac, attack, save, damage; } Effect;
+typedef struct { u16 feat; u8 seconds, pad; i8 ac, attack, save, damage; } Effect;
 enum { MOST_EFFECTS = 12, ALWAYS = 255 };
 typedef struct {
     i16 threshold, defense, saves[3], heal;
     u16 wind;  // seconds until the second wind is ready
     i8 ac, attack, save, damage, words, half;
-    u8 step, recover, level, bab, talents, count, button, pad;
+    u8 step, recover, level, bab, talents, count, feats, powers;
     Effect effect[MOST_EFFECTS];
 } Stats;
-_Static_assert(sizeof(Stats) == 100, "Stats");
+_Static_assert(sizeof(Stats) == 124, "Stats");
 
 typedef struct { u64 now; u32 attacker, target; i32 damage; u16 spell; u8 source, delivery, type, lasting, comps, r; u32 pad; } DamageCtx;
 typedef struct { u32 entity; u16 index, len; } CompHeader;
@@ -132,6 +149,17 @@ typedef struct { u8 kind, pad[3]; i32 value; u32 len, r; } Setting;
 typedef struct { u64 view_ms; float dt, alpha; u32 own, target, count, flags; } Frame;
 typedef struct { u32 id, flags; float pos[3], yaw; i32 hp, max_hp, fp, max_fp; u16 anim; u8 faction, p0; u32 p1; } Entity;
 _Static_assert(sizeof(Entity) == 48, "Entity");
+
+typedef struct { u16 size, comps_at, cc, motion; u64 now, inputs, feats; float pos[3], vel[3], view[3], floor[3], takeoff, gravity, run; u32 dt, entity; i32 fp, max_fp;
+    u16 buttons; u8 holds, grounded; i8 forward, right, up; u8 comps; u32 pad; } MoveCtx;
+_Static_assert(sizeof(MoveCtx) == 120, "MoveCtx");
+typedef struct { u16 size, writes, notices; u8 claim, p0; float accel[3], impulse[3]; i32 gravity; u32 air, speed, flags; u16 legs, torso; u32 pad; } MoveOut;
+_Static_assert(sizeof(MoveOut) == 56, "MoveOut");
+
+// The companions of both games, by their tags. override/sge_do.nss has the same list.
+static const char *const NAMES[] = {"ATTON", "BAO-DUR", "MANDALORE", "G0-T0", "HANDMAIDEN", "HK-47", "KREIA", "MIRA", "T3-M4", "VISAS", "HANHARR", "DISCIPLE", "NIMA",
+    "BASTILA", "CANDEROUS", "CARTH", "JOLEE", "JUHANI", "MISSION", "ZAALBAR"};
+enum { MOST_NAMES = sizeof NAMES / sizeof *NAMES };
 
 static u8 io[4096] __attribute__((aligned(16)));
 // Whole words where that is possible, because kjk counts every instruction of a call.
