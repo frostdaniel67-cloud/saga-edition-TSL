@@ -1,0 +1,545 @@
+# The classes. Jedi have ten-sided dice for their vitality, and only soldiers and Jedi
+# have the best attack bonus. The rows at the end are new: the noble, and the rows for
+# somebody who comes back to a class that he had before.
+
+[[records]]
+record = "tsl:2da/classes/JediConsular"
+[records.fields]
+hitdie = 10
+
+[[records]]
+record = "tsl:2da/classes/JediSentinel"
+[records.fields]
+hitdie = 10
+
+[[records]]
+record = "tsl:2da/classes/JediMaster"
+[records.fields]
+hitdie = 10
+
+[[records]]
+record = "tsl:2da/classes/JediWatchman"
+[records.fields]
+hitdie = 10
+
+[[records]]
+record = "tsl:2da/classes/SithLord"
+[records.fields]
+hitdie = 10
+
+[[records]]
+record = "tsl:2da/classes/SithAssassin"
+[records.fields]
+hitdie = 10
+
+[[records]]
+record = "tsl:2da/classes/Scout"
+[records.fields]
+attackbonustable = "CLS_ATK_2"
+
+[[records]]
+record = "tsl:2da/classes/Scoundrel"
+[records.fields]
+attackbonustable = "CLS_ATK_2"
+
+[[records]]
+record = "tsl:2da/classes/TechSpecialist"
+[records.fields]
+attackbonustable = "CLS_ATK_2"
+
+[[records]]
+record = "tsl:2da/classes/SGE_NOBLE"
+[records.fields]
+label = "SGE_NOBLE"
+name = "@saga-edition.c_noble"
+icon = "IR_SCOUNDREL"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "TEC"
+savingthrowtable = "CLS_ST_SGE_NOBLE"
+skillstable = "SCD"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "CHA"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "TEC"
+featgain = "TEC"
+description = "@saga-edition.c_noble_text"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SOLDIER2"
+[records.fields]
+label = "SGE_SOLDIER2"
+name = 134
+description = 1308
+icon = "IR_SOLDIER"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "SOL"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SOL"
+skillpointbase = 1
+playerclass = 1
+spellcaster = 0
+str = 16
+dex = 14
+con = 14
+wis = 12
+int = 10
+cha = 10
+primaryabil = "CON"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "SOL"
+featgain = "SOL"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SCOUT2"
+[records.fields]
+label = "SGE_SCOUT2"
+name = 133
+description = 1307
+icon = "IR_SCOUT"
+hitdie = 8
+attackbonustable = "CLS_ATK_2"
+featstable = "SCT"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SCT"
+skillpointbase = 3
+playerclass = 1
+spellcaster = 0
+str = 12
+dex = 16
+con = 12
+wis = 12
+int = 14
+cha = 10
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "SCT"
+featgain = "SCT"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SCOUNDREL2"
+[records.fields]
+label = "SGE_SCOUNDREL2"
+name = 135
+description = 1310
+icon = "IR_SCOUNDREL"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "SCD"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SCD"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "SCD"
+featgain = "SCD"
+
+[[records]]
+record = "tsl:2da/classes/SGE_NOBLE2"
+[records.fields]
+label = "SGE_NOBLE2"
+name = "@saga-edition.c_noble"
+icon = "IR_SCOUNDREL"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "TEC"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SCD"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "CHA"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "TEC"
+featgain = "TEC"
+description = "@saga-edition.c_noble_text"
+
+[[records]]
+record = "tsl:2da/classes/SGE_TECH2"
+[records.fields]
+label = "SGE_TECH2"
+name = 47996
+icon = "IR_TECHSPEC"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "TEC"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "TEC"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "TEC"
+featgain = "TEC"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SOLDIER3"
+[records.fields]
+label = "SGE_SOLDIER3"
+name = 134
+description = 1308
+icon = "IR_SOLDIER"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "SOL"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SOL"
+skillpointbase = 1
+playerclass = 1
+spellcaster = 0
+str = 16
+dex = 14
+con = 14
+wis = 12
+int = 10
+cha = 10
+primaryabil = "CON"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "SOL"
+featgain = "SOL"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SCOUT3"
+[records.fields]
+label = "SGE_SCOUT3"
+name = 133
+description = 1307
+icon = "IR_SCOUT"
+hitdie = 8
+attackbonustable = "CLS_ATK_2"
+featstable = "SCT"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SCT"
+skillpointbase = 3
+playerclass = 1
+spellcaster = 0
+str = 12
+dex = 16
+con = 12
+wis = 12
+int = 14
+cha = 10
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "SCT"
+featgain = "SCT"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SCOUNDREL3"
+[records.fields]
+label = "SGE_SCOUNDREL3"
+name = 135
+description = 1310
+icon = "IR_SCOUNDREL"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "SCD"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SCD"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "SCD"
+featgain = "SCD"
+
+[[records]]
+record = "tsl:2da/classes/SGE_NOBLE3"
+[records.fields]
+label = "SGE_NOBLE3"
+name = "@saga-edition.c_noble"
+icon = "IR_SCOUNDREL"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "TEC"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "SCD"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "CHA"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "TEC"
+featgain = "TEC"
+description = "@saga-edition.c_noble_text"
+
+[[records]]
+record = "tsl:2da/classes/SGE_TECH3"
+[records.fields]
+label = "SGE_TECH3"
+name = 47996
+icon = "IR_TECHSPEC"
+hitdie = 6
+attackbonustable = "CLS_ATK_2"
+featstable = "TEC"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "TEC"
+skillpointbase = 4
+playerclass = 1
+spellcaster = 0
+str = 10
+dex = 16
+con = 10
+wis = 12
+int = 14
+cha = 14
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 0
+armorclasscolumn = "TEC"
+featgain = "TEC"
+
+[[records]]
+record = "tsl:2da/classes/SGE_GUARDIAN2"
+[records.fields]
+label = "SGE_GUARDIAN2"
+name = 353
+description = 1311
+icon = "IR_GUARDIAN"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "JGD"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "JGD"
+skillpointbase = 1
+spellgaintable = "JGD"
+playerclass = 1
+spellcaster = 1
+str = 14
+dex = 14
+con = 14
+wis = 12
+int = 14
+cha = 10
+primaryabil = "STR"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 4
+armorclasscolumn = "JDG"
+featgain = "JGD"
+
+[[records]]
+record = "tsl:2da/classes/SGE_CONSULAR2"
+[records.fields]
+label = "SGE_CONSULAR2"
+name = 354
+description = 1312
+icon = "IR_CONSULAR"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "JCN"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "JCN"
+skillpointbase = 2
+spellgaintable = "JCN"
+playerclass = 1
+spellcaster = 1
+str = 10
+dex = 14
+con = 14
+wis = 14
+int = 12
+cha = 14
+primaryabil = "WIS"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 8
+armorclasscolumn = "JDC"
+featgain = "JCN"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SENTINEL2"
+[records.fields]
+label = "SGE_SENTINEL2"
+name = 355
+description = 1313
+icon = "IR_SENTINEL"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "JSN"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "JSN"
+skillpointbase = 3
+spellgaintable = "JSN"
+playerclass = 1
+spellcaster = 1
+str = 12
+dex = 14
+con = 14
+wis = 12
+int = 14
+cha = 12
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 6
+armorclasscolumn = "JDS"
+featgain = "JSN"
+
+[[records]]
+record = "tsl:2da/classes/SGE_GUARDIAN3"
+[records.fields]
+label = "SGE_GUARDIAN3"
+name = 353
+description = 1311
+icon = "IR_GUARDIAN"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "JGD"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "JGD"
+skillpointbase = 1
+spellgaintable = "JGD"
+playerclass = 1
+spellcaster = 1
+str = 14
+dex = 14
+con = 14
+wis = 12
+int = 14
+cha = 10
+primaryabil = "STR"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 4
+armorclasscolumn = "JDG"
+featgain = "JGD"
+
+[[records]]
+record = "tsl:2da/classes/SGE_CONSULAR3"
+[records.fields]
+label = "SGE_CONSULAR3"
+name = 354
+description = 1312
+icon = "IR_CONSULAR"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "JCN"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "JCN"
+skillpointbase = 2
+spellgaintable = "JCN"
+playerclass = 1
+spellcaster = 1
+str = 10
+dex = 14
+con = 14
+wis = 14
+int = 12
+cha = 14
+primaryabil = "WIS"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 8
+armorclasscolumn = "JDC"
+featgain = "JCN"
+
+[[records]]
+record = "tsl:2da/classes/SGE_SENTINEL3"
+[records.fields]
+label = "SGE_SENTINEL3"
+name = 355
+description = 1313
+icon = "IR_SENTINEL"
+hitdie = 10
+attackbonustable = "CLS_ATK_1"
+featstable = "JSN"
+savingthrowtable = "CLS_ST_SGE_AGAIN"
+skillstable = "JSN"
+skillpointbase = 3
+spellgaintable = "JSN"
+playerclass = 1
+spellcaster = 1
+str = 12
+dex = 14
+con = 14
+wis = 12
+int = 14
+cha = 12
+primaryabil = "DEX"
+alignrestrict = "0x00"
+alignrstrcttype = "0x0"
+constant = "CCLASS_SOLDIER"
+forcedie = 6
+armorclasscolumn = "JDS"
+featgain = "JSN"

@@ -1,0 +1,14 @@
+# The screen where a new game starts. kjk keeps its three classes, so this says what comes next.
+override = "classsel"
+
+[[control]]
+tag = "LBL_SAGA_NEXT"
+kind = "label"
+left = 76
+top = 384
+width = 648
+height = 26
+font = "font.small"
+align = "centre middle"
+text_color = "#ffd24a"
+text = "Your old Jedi training. You choose your Saga class when you wake up."

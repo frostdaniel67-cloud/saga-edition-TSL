@@ -1,0 +1,315 @@
+# The class menu. EntryList has what it says and ReplyList has what you can pick. The script
+# sge_c_can decides which classes are offered. Its first number is the place of the class in
+# the list of sge_inc.nss, and the second is the row of classes.2da. sge_a_take gives the class.
+[[records]]
+record = "tsl:override/dlg/sge_class"
+
+[records.fields]
+DelayEntry = 0
+DelayReply = 0
+NumWords = 0
+EndConverAbort = ""
+EndConversation = ""
+Skippable = 1
+ConversationType = 0
+
+StartingList = { add = [
+    { __struct_id = 0, Index = 0, Active = "sge_c_can", Param1 = 100 },
+    { __struct_id = 1, Index = 1, Active = "sge_c_can", Param1 = 101, Not = 1 },
+    { __struct_id = 2, Index = 32, Active = "" },
+] }
+
+EntryList = { add = [
+    { __struct_id = 0, Speaker = "", Listener = "", Text = { text = "Your next level is already in a class that you chose. Take that level first. After that you can choose again." }, RepliesList = [
+        { __struct_id = 0, Index = 30, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 1, Speaker = "", Listener = "", Text = { text = "You can take every level in another class, and you keep everything that you learned before. Which class do you want for your next level, and for the levels after it?" }, RepliesList = [
+        { __struct_id = 0, Index = 0, Active = "sge_c_can", Param1 = 0, Param2 = { ref_row = "classes:Soldier" }, IsChild = 0 },
+        { __struct_id = 1, Index = 1, Active = "sge_c_can", Param1 = 14, Param2 = { ref_row = "classes:SGE_SOLDIER2" }, IsChild = 0 },
+        { __struct_id = 2, Index = 2, Active = "sge_c_can", Param1 = 19, Param2 = { ref_row = "classes:SGE_SOLDIER3" }, IsChild = 0 },
+        { __struct_id = 3, Index = 3, Active = "sge_c_can", Param1 = 1, Param2 = { ref_row = "classes:Scout" }, IsChild = 0 },
+        { __struct_id = 4, Index = 4, Active = "sge_c_can", Param1 = 15, Param2 = { ref_row = "classes:SGE_SCOUT2" }, IsChild = 0 },
+        { __struct_id = 5, Index = 5, Active = "sge_c_can", Param1 = 20, Param2 = { ref_row = "classes:SGE_SCOUT3" }, IsChild = 0 },
+        { __struct_id = 6, Index = 6, Active = "sge_c_can", Param1 = 2, Param2 = { ref_row = "classes:Scoundrel" }, IsChild = 0 },
+        { __struct_id = 7, Index = 7, Active = "sge_c_can", Param1 = 16, Param2 = { ref_row = "classes:SGE_SCOUNDREL2" }, IsChild = 0 },
+        { __struct_id = 8, Index = 8, Active = "sge_c_can", Param1 = 21, Param2 = { ref_row = "classes:SGE_SCOUNDREL3" }, IsChild = 0 },
+        { __struct_id = 9, Index = 9, Active = "sge_c_can", Param1 = 3, Param2 = { ref_row = "classes:SGE_NOBLE" }, IsChild = 0 },
+        { __struct_id = 10, Index = 10, Active = "sge_c_can", Param1 = 17, Param2 = { ref_row = "classes:SGE_NOBLE2" }, IsChild = 0 },
+        { __struct_id = 11, Index = 11, Active = "sge_c_can", Param1 = 22, Param2 = { ref_row = "classes:SGE_NOBLE3" }, IsChild = 0 },
+        { __struct_id = 12, Index = 12, Active = "sge_c_can", Param1 = 4, Param2 = { ref_row = "classes:TechSpecialist" }, IsChild = 0 },
+        { __struct_id = 13, Index = 13, Active = "sge_c_can", Param1 = 18, Param2 = { ref_row = "classes:SGE_TECH2" }, IsChild = 0 },
+        { __struct_id = 14, Index = 14, Active = "sge_c_can", Param1 = 23, Param2 = { ref_row = "classes:SGE_TECH3" }, IsChild = 0 },
+        { __struct_id = 15, Index = 15, Active = "sge_c_can", Param1 = 5, Param2 = { ref_row = "classes:JediGuardian" }, IsChild = 0 },
+        { __struct_id = 16, Index = 16, Active = "sge_c_can", Param1 = 24, Param2 = { ref_row = "classes:SGE_GUARDIAN2" }, IsChild = 0 },
+        { __struct_id = 17, Index = 17, Active = "sge_c_can", Param1 = 27, Param2 = { ref_row = "classes:SGE_GUARDIAN3" }, IsChild = 0 },
+        { __struct_id = 18, Index = 18, Active = "sge_c_can", Param1 = 6, Param2 = { ref_row = "classes:JediConsular" }, IsChild = 0 },
+        { __struct_id = 19, Index = 19, Active = "sge_c_can", Param1 = 25, Param2 = { ref_row = "classes:SGE_CONSULAR2" }, IsChild = 0 },
+        { __struct_id = 20, Index = 20, Active = "sge_c_can", Param1 = 28, Param2 = { ref_row = "classes:SGE_CONSULAR3" }, IsChild = 0 },
+        { __struct_id = 21, Index = 21, Active = "sge_c_can", Param1 = 7, Param2 = { ref_row = "classes:JediSentinel" }, IsChild = 0 },
+        { __struct_id = 22, Index = 22, Active = "sge_c_can", Param1 = 26, Param2 = { ref_row = "classes:SGE_SENTINEL2" }, IsChild = 0 },
+        { __struct_id = 23, Index = 23, Active = "sge_c_can", Param1 = 29, Param2 = { ref_row = "classes:SGE_SENTINEL3" }, IsChild = 0 },
+        { __struct_id = 24, Index = 24, Active = "sge_c_can", Param1 = 8, Param2 = { ref_row = "classes:JediWeaponmaster" }, IsChild = 0 },
+        { __struct_id = 25, Index = 25, Active = "sge_c_can", Param1 = 9, Param2 = { ref_row = "classes:JediMaster" }, IsChild = 0 },
+        { __struct_id = 26, Index = 26, Active = "sge_c_can", Param1 = 10, Param2 = { ref_row = "classes:JediWatchman" }, IsChild = 0 },
+        { __struct_id = 27, Index = 27, Active = "sge_c_can", Param1 = 11, Param2 = { ref_row = "classes:SithMarauder" }, IsChild = 0 },
+        { __struct_id = 28, Index = 28, Active = "sge_c_can", Param1 = 12, Param2 = { ref_row = "classes:SithLord" }, IsChild = 0 },
+        { __struct_id = 29, Index = 29, Active = "sge_c_can", Param1 = 13, Param2 = { ref_row = "classes:SithAssassin" }, IsChild = 0 },
+        { __struct_id = 30, Index = 30, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 2, Speaker = "", Listener = "", Text = { text = "A soldier wins fights. The best vitality and attack of all, every weapon and every armor, and talents that hit so hard that nobody shrugs it off." }, RepliesList = [
+        { __struct_id = 0, Index = 31, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 3, Speaker = "", Listener = "", Text = { text = "A soldier wins fights. The best vitality and attack of all, every weapon and every armor, and talents that hit so hard that nobody shrugs it off. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 32, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 4, Speaker = "", Listener = "", Text = { text = "A soldier wins fights. The best vitality and attack of all, every weapon and every armor, and talents that hit so hard that nobody shrugs it off. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 33, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 5, Speaker = "", Listener = "", Text = { text = "A scout gets through everything. Good vitality, many skills, and the best nerves when things blow up." }, RepliesList = [
+        { __struct_id = 0, Index = 34, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 6, Speaker = "", Listener = "", Text = { text = "A scout gets through everything. Good vitality, many skills, and the best nerves when things blow up. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 35, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 7, Speaker = "", Listener = "", Text = { text = "A scout gets through everything. Good vitality, many skills, and the best nerves when things blow up. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 36, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 8, Speaker = "", Listener = "", Text = { text = "A scoundrel fights unfairly. Sneak attacks, luck, many skills, and talents that ruin somebody who is already in trouble." }, RepliesList = [
+        { __struct_id = 0, Index = 37, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 9, Speaker = "", Listener = "", Text = { text = "A scoundrel fights unfairly. Sneak attacks, luck, many skills, and talents that ruin somebody who is already in trouble. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 38, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 10, Speaker = "", Listener = "", Text = { text = "A scoundrel fights unfairly. Sneak attacks, luck, many skills, and talents that ruin somebody who is already in trouble. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 39, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 11, Speaker = "", Listener = "", Text = { text = "A noble leads. You have little vitality, but your whole party gets better at fighting, and you get your friends back on their feet." }, RepliesList = [
+        { __struct_id = 0, Index = 40, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 12, Speaker = "", Listener = "", Text = { text = "A noble leads. You have little vitality, but your whole party gets better at fighting, and you get your friends back on their feet. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 41, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 13, Speaker = "", Listener = "", Text = { text = "A noble leads. You have little vitality, but your whole party gets better at fighting, and you get your friends back on their feet. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 42, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 14, Speaker = "", Listener = "", Text = { text = "A technician builds, repairs and breaks into things. Little vitality and many skills." }, RepliesList = [
+        { __struct_id = 0, Index = 43, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 15, Speaker = "", Listener = "", Text = { text = "A technician builds, repairs and breaks into things. Little vitality and many skills. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 44, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 16, Speaker = "", Listener = "", Text = { text = "A technician builds, repairs and breaks into things. Little vitality and many skills. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 45, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 17, Speaker = "", Listener = "", Text = { text = "A Jedi who stands in front. Lightsaber talents, and the strength to shake off what would stop others." }, RepliesList = [
+        { __struct_id = 0, Index = 46, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 18, Speaker = "", Listener = "", Text = { text = "A Jedi who stands in front. Lightsaber talents, and the strength to shake off what would stop others. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 47, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 19, Speaker = "", Listener = "", Text = { text = "A Jedi who stands in front. Lightsaber talents, and the strength to shake off what would stop others. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 48, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 20, Speaker = "", Listener = "", Text = { text = "A Jedi of the Force and of words. More powers, and enemies who lose heart when you come near." }, RepliesList = [
+        { __struct_id = 0, Index = 49, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 21, Speaker = "", Listener = "", Text = { text = "A Jedi of the Force and of words. More powers, and enemies who lose heart when you come near. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 50, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 22, Speaker = "", Listener = "", Text = { text = "A Jedi of the Force and of words. More powers, and enemies who lose heart when you come near. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 51, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 23, Speaker = "", Listener = "", Text = { text = "A Jedi who hunts the dark side. A balance of powers, skills and the lightsaber." }, RepliesList = [
+        { __struct_id = 0, Index = 52, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 24, Speaker = "", Listener = "", Text = { text = "A Jedi who hunts the dark side. A balance of powers, skills and the lightsaber. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 53, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 25, Speaker = "", Listener = "", Text = { text = "A Jedi who hunts the dark side. A balance of powers, skills and the lightsaber. You come back to it with everything that you already learned." }, RepliesList = [
+        { __struct_id = 0, Index = 54, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 26, Speaker = "", Listener = "", Text = { text = "The light path of the Guardian. The lightsaber becomes a part of you." }, RepliesList = [
+        { __struct_id = 0, Index = 55, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 27, Speaker = "", Listener = "", Text = { text = "The light path of the Consular. The Force itself answers you, and your followers feel it." }, RepliesList = [
+        { __struct_id = 0, Index = 56, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 28, Speaker = "", Listener = "", Text = { text = "The light path of the Sentinel. Nobody sees you until it is too late." }, RepliesList = [
+        { __struct_id = 0, Index = 57, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 29, Speaker = "", Listener = "", Text = { text = "The dark path of the Guardian. Rage does your fighting." }, RepliesList = [
+        { __struct_id = 0, Index = 58, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 30, Speaker = "", Listener = "", Text = { text = "The dark path of the Consular. Everybody around you grows weaker." }, RepliesList = [
+        { __struct_id = 0, Index = 59, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 31, Speaker = "", Listener = "", Text = { text = "The dark path of the Sentinel. You strike from nowhere." }, RepliesList = [
+        { __struct_id = 0, Index = 60, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 61, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 32, Speaker = "", Listener = "", Text = { text = "The Mandalorian Wars ended long ago, and the Force left you. What did you become in all those years? You start with one level as a Jedi and one level in the class that you choose." }, RepliesList = [
+        { __struct_id = 0, Index = 0, Active = "", IsChild = 0 },
+        { __struct_id = 1, Index = 3, Active = "", IsChild = 0 },
+        { __struct_id = 2, Index = 6, Active = "", IsChild = 0 },
+        { __struct_id = 3, Index = 9, Active = "", IsChild = 0 },
+        { __struct_id = 4, Index = 12, Active = "", IsChild = 0 },
+        { __struct_id = 5, Index = 62, Active = "", IsChild = 0 },
+    ] },
+] }
+
+ReplyList = { add = [
+    { __struct_id = 0, Listener = "", Text = { text = "Soldier" }, EntriesList = [
+        { __struct_id = 0, Index = 2, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 1, Listener = "", Text = { text = "Soldier" }, EntriesList = [
+        { __struct_id = 0, Index = 3, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 2, Listener = "", Text = { text = "Soldier" }, EntriesList = [
+        { __struct_id = 0, Index = 4, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 3, Listener = "", Text = { text = "Scout" }, EntriesList = [
+        { __struct_id = 0, Index = 5, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 4, Listener = "", Text = { text = "Scout" }, EntriesList = [
+        { __struct_id = 0, Index = 6, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 5, Listener = "", Text = { text = "Scout" }, EntriesList = [
+        { __struct_id = 0, Index = 7, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 6, Listener = "", Text = { text = "Scoundrel" }, EntriesList = [
+        { __struct_id = 0, Index = 8, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 7, Listener = "", Text = { text = "Scoundrel" }, EntriesList = [
+        { __struct_id = 0, Index = 9, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 8, Listener = "", Text = { text = "Scoundrel" }, EntriesList = [
+        { __struct_id = 0, Index = 10, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 9, Listener = "", Text = { text = "Noble" }, EntriesList = [
+        { __struct_id = 0, Index = 11, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 10, Listener = "", Text = { text = "Noble" }, EntriesList = [
+        { __struct_id = 0, Index = 12, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 11, Listener = "", Text = { text = "Noble" }, EntriesList = [
+        { __struct_id = 0, Index = 13, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 12, Listener = "", Text = { text = "Technician" }, EntriesList = [
+        { __struct_id = 0, Index = 14, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 13, Listener = "", Text = { text = "Technician" }, EntriesList = [
+        { __struct_id = 0, Index = 15, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 14, Listener = "", Text = { text = "Technician" }, EntriesList = [
+        { __struct_id = 0, Index = 16, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 15, Listener = "", Text = { text = "Jedi Guardian" }, EntriesList = [
+        { __struct_id = 0, Index = 17, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 16, Listener = "", Text = { text = "Jedi Guardian" }, EntriesList = [
+        { __struct_id = 0, Index = 18, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 17, Listener = "", Text = { text = "Jedi Guardian" }, EntriesList = [
+        { __struct_id = 0, Index = 19, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 18, Listener = "", Text = { text = "Jedi Consular" }, EntriesList = [
+        { __struct_id = 0, Index = 20, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 19, Listener = "", Text = { text = "Jedi Consular" }, EntriesList = [
+        { __struct_id = 0, Index = 21, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 20, Listener = "", Text = { text = "Jedi Consular" }, EntriesList = [
+        { __struct_id = 0, Index = 22, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 21, Listener = "", Text = { text = "Jedi Sentinel" }, EntriesList = [
+        { __struct_id = 0, Index = 23, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 22, Listener = "", Text = { text = "Jedi Sentinel" }, EntriesList = [
+        { __struct_id = 0, Index = 24, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 23, Listener = "", Text = { text = "Jedi Sentinel" }, EntriesList = [
+        { __struct_id = 0, Index = 25, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 24, Listener = "", Text = { text = "Jedi Weapon Master" }, EntriesList = [
+        { __struct_id = 0, Index = 26, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 25, Listener = "", Text = { text = "Jedi Master" }, EntriesList = [
+        { __struct_id = 0, Index = 27, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 26, Listener = "", Text = { text = "Jedi Watchman" }, EntriesList = [
+        { __struct_id = 0, Index = 28, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 27, Listener = "", Text = { text = "Sith Marauder" }, EntriesList = [
+        { __struct_id = 0, Index = 29, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 28, Listener = "", Text = { text = "Sith Lord" }, EntriesList = [
+        { __struct_id = 0, Index = 30, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 29, Listener = "", Text = { text = "Sith Assassin" }, EntriesList = [
+        { __struct_id = 0, Index = 31, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 30, Listener = "", Text = { text = "Stay with the class that I have." } },
+    { __struct_id = 31, Listener = "", Text = { text = "Yes. My next level is in the class Soldier." }, Script = "sge_a_take", ActionParam1 = 0, ActionParam2 = { ref_row = "classes:Soldier" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SOLDIER" } },
+    { __struct_id = 32, Listener = "", Text = { text = "Yes. My next level is in the class Soldier." }, Script = "sge_a_take", ActionParam1 = 14, ActionParam2 = { ref_row = "classes:SGE_SOLDIER2" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SOLDIER" } },
+    { __struct_id = 33, Listener = "", Text = { text = "Yes. My next level is in the class Soldier." }, Script = "sge_a_take", ActionParam1 = 19, ActionParam2 = { ref_row = "classes:SGE_SOLDIER3" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SOLDIER" } },
+    { __struct_id = 34, Listener = "", Text = { text = "Yes. My next level is in the class Scout." }, Script = "sge_a_take", ActionParam1 = 1, ActionParam2 = { ref_row = "classes:Scout" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SCOUT" } },
+    { __struct_id = 35, Listener = "", Text = { text = "Yes. My next level is in the class Scout." }, Script = "sge_a_take", ActionParam1 = 15, ActionParam2 = { ref_row = "classes:SGE_SCOUT2" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SCOUT" } },
+    { __struct_id = 36, Listener = "", Text = { text = "Yes. My next level is in the class Scout." }, Script = "sge_a_take", ActionParam1 = 20, ActionParam2 = { ref_row = "classes:SGE_SCOUT3" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SCOUT" } },
+    { __struct_id = 37, Listener = "", Text = { text = "Yes. My next level is in the class Scoundrel." }, Script = "sge_a_take", ActionParam1 = 2, ActionParam2 = { ref_row = "classes:Scoundrel" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SCOUNDREL" } },
+    { __struct_id = 38, Listener = "", Text = { text = "Yes. My next level is in the class Scoundrel." }, Script = "sge_a_take", ActionParam1 = 16, ActionParam2 = { ref_row = "classes:SGE_SCOUNDREL2" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SCOUNDREL" } },
+    { __struct_id = 39, Listener = "", Text = { text = "Yes. My next level is in the class Scoundrel." }, Script = "sge_a_take", ActionParam1 = 21, ActionParam2 = { ref_row = "classes:SGE_SCOUNDREL3" }, ActionParam3 = { ref_row = "feat:SGE_WAS_SCOUNDREL" } },
+    { __struct_id = 40, Listener = "", Text = { text = "Yes. My next level is in the class Noble." }, Script = "sge_a_take", ActionParam1 = 3, ActionParam2 = { ref_row = "classes:SGE_NOBLE" }, ActionParam3 = { ref_row = "feat:SGE_WAS_NOBLE" } },
+    { __struct_id = 41, Listener = "", Text = { text = "Yes. My next level is in the class Noble." }, Script = "sge_a_take", ActionParam1 = 17, ActionParam2 = { ref_row = "classes:SGE_NOBLE2" }, ActionParam3 = { ref_row = "feat:SGE_WAS_NOBLE" } },
+    { __struct_id = 42, Listener = "", Text = { text = "Yes. My next level is in the class Noble." }, Script = "sge_a_take", ActionParam1 = 22, ActionParam2 = { ref_row = "classes:SGE_NOBLE3" }, ActionParam3 = { ref_row = "feat:SGE_WAS_NOBLE" } },
+    { __struct_id = 43, Listener = "", Text = { text = "Yes. My next level is in the class Technician." }, Script = "sge_a_take", ActionParam1 = 4, ActionParam2 = { ref_row = "classes:TechSpecialist" }, ActionParam3 = { ref_row = "feat:SGE_WAS_TECH" } },
+    { __struct_id = 44, Listener = "", Text = { text = "Yes. My next level is in the class Technician." }, Script = "sge_a_take", ActionParam1 = 18, ActionParam2 = { ref_row = "classes:SGE_TECH2" }, ActionParam3 = { ref_row = "feat:SGE_WAS_TECH" } },
+    { __struct_id = 45, Listener = "", Text = { text = "Yes. My next level is in the class Technician." }, Script = "sge_a_take", ActionParam1 = 23, ActionParam2 = { ref_row = "classes:SGE_TECH3" }, ActionParam3 = { ref_row = "feat:SGE_WAS_TECH" } },
+    { __struct_id = 46, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Guardian." }, Script = "sge_a_take", ActionParam1 = 5, ActionParam2 = { ref_row = "classes:JediGuardian" } },
+    { __struct_id = 47, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Guardian." }, Script = "sge_a_take", ActionParam1 = 24, ActionParam2 = { ref_row = "classes:SGE_GUARDIAN2" } },
+    { __struct_id = 48, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Guardian." }, Script = "sge_a_take", ActionParam1 = 27, ActionParam2 = { ref_row = "classes:SGE_GUARDIAN3" } },
+    { __struct_id = 49, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Consular." }, Script = "sge_a_take", ActionParam1 = 6, ActionParam2 = { ref_row = "classes:JediConsular" } },
+    { __struct_id = 50, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Consular." }, Script = "sge_a_take", ActionParam1 = 25, ActionParam2 = { ref_row = "classes:SGE_CONSULAR2" } },
+    { __struct_id = 51, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Consular." }, Script = "sge_a_take", ActionParam1 = 28, ActionParam2 = { ref_row = "classes:SGE_CONSULAR3" } },
+    { __struct_id = 52, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Sentinel." }, Script = "sge_a_take", ActionParam1 = 7, ActionParam2 = { ref_row = "classes:JediSentinel" } },
+    { __struct_id = 53, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Sentinel." }, Script = "sge_a_take", ActionParam1 = 26, ActionParam2 = { ref_row = "classes:SGE_SENTINEL2" } },
+    { __struct_id = 54, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Sentinel." }, Script = "sge_a_take", ActionParam1 = 29, ActionParam2 = { ref_row = "classes:SGE_SENTINEL3" } },
+    { __struct_id = 55, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Weapon Master." }, Script = "sge_a_take", ActionParam1 = 8, ActionParam2 = { ref_row = "classes:JediWeaponmaster" } },
+    { __struct_id = 56, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Master." }, Script = "sge_a_take", ActionParam1 = 9, ActionParam2 = { ref_row = "classes:JediMaster" } },
+    { __struct_id = 57, Listener = "", Text = { text = "Yes. My next level is in the class Jedi Watchman." }, Script = "sge_a_take", ActionParam1 = 10, ActionParam2 = { ref_row = "classes:JediWatchman" } },
+    { __struct_id = 58, Listener = "", Text = { text = "Yes. My next level is in the class Sith Marauder." }, Script = "sge_a_take", ActionParam1 = 11, ActionParam2 = { ref_row = "classes:SithMarauder" } },
+    { __struct_id = 59, Listener = "", Text = { text = "Yes. My next level is in the class Sith Lord." }, Script = "sge_a_take", ActionParam1 = 12, ActionParam2 = { ref_row = "classes:SithLord" } },
+    { __struct_id = 60, Listener = "", Text = { text = "Yes. My next level is in the class Sith Assassin." }, Script = "sge_a_take", ActionParam1 = 13, ActionParam2 = { ref_row = "classes:SithAssassin" } },
+    { __struct_id = 61, Listener = "", Text = { text = "Let me see the others." }, EntriesList = [
+        { __struct_id = 0, Index = 1, Active = "", IsChild = 0 },
+    ] },
+    { __struct_id = 62, Listener = "", Text = { text = "I never stopped being a Jedi." } },
+] }
