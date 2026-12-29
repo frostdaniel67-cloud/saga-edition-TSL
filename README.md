@@ -16,23 +16,27 @@ Your condition is shown in orange above the action bar, and the condition of you
 
 ## Classes
 
-- **Every level can be in another class.** Press the semicolon key (;) outside of a fight and pick a class. Your next level, and the levels after it, are in that class. You can come back twice to every class except the prestige classes.
+- **Every level can be in any class.** Press Level Up on your character page. First you choose the class of this level. Then come attributes and skills, and after that a page with the talent trees of that class, its bonus feats and all other feats.
+- **39 classes:** soldier, scout, scoundrel, noble, technician, the three Jedi, and 31 prestige classes such as Bounty Hunter, Jedi Knight, Sith Apprentice and Sith Lord. [CLASSES.md](CLASSES.md) lists them. On the screen, green classes are open to you, white ones you have, and dark ones need something that you do not have yet. Click on one to read what it gives and what it needs.
+- **Class features.** Every prestige class has at least one, such as Familiar Foe of the Bounty Hunter. Most come at the second level of the class and grow with it. 12 of them are abilities, and the others work on their own.
+- **Go on as before.** The button at the bottom left takes the level in the class that you have now. The Escape key closes the screen without a level.
 - **The noble** is new: a leader who makes the whole party better.
 - **A new game starts with your Saga class.** You still make a Jedi first. When you wake up on Peragus, you choose what you became after the war: soldier, scout, scoundrel, noble, technician, or still a Jedi. You then have one level as a Jedi and one in that class.
 - **Feats and talents come at different levels**, as in the book. A class gives a talent at its first level and at every second level after that, and a bonus feat of the class at the levels between. You also get any feat you like at the first level and at every third.
 - **Jedi have ten-sided dice** for their vitality. Scouts, scoundrels, nobles and technicians get better at attacking a little more slowly than soldiers and Jedi.
-- **Prestige classes** are in the same menu, from level 15, with the alignment that the original game asks for. You can still get them from Kreia, too.
-- Companions can do all of this as well. Take control of a companion and press the key. Only a Jedi can take a class of the Jedi.
+- **A Jedi class** needs the feat Force Sensitive, which anybody but a droid can learn.
+- The prestige classes that Kreia gives you still work. A Jedi Weapon Master or Watchman counts as a Jedi Knight here, and a Sith Marauder or Assassin as a Sith Apprentice.
+- Companions can do all of this as well. Click on the small portrait on your character page to see the page of a companion, and press Level Up there.
 
 ### Starting over
 
-The class menu (;) has the line "I want to start over from level 1 and choose all my levels again." It is for a character who took levels before you had this mod, or who went wrong.
+Press the semicolon key (;) outside of a fight. The menu has the line "I want to start over from level 1 and choose all my levels again." It is for a character who took levels before you had this mod, or who went wrong.
 
 1. Save your game.
 2. Pick that line, and then the class for your first level. The menu shows a line to type, such as `level scout 1`.
 3. Leave the menu, open the console, type the line and press Enter. Close the console.
 4. The menu comes back by itself. Choose your attributes with the usual 30 points.
-5. Take your levels again. You keep your experience, so you can do that right away. Press ; between two levels when you want another class.
+5. Take your levels again. You keep your experience, so you can do that right away.
 
 You keep your things, your alignment, and the feats, forms and powers that the story gave you. Feats, talents, Force powers and skills start from nothing. The game picks the skills of the first level for you. Attribute points or Force points that the story once gave you are gone.
 
@@ -44,14 +48,14 @@ The console is needed because kjk does not let a mod take levels away. It is off
 
 There are 228 talents in 50 trees, 147 new feats and 39 new Force powers, next to those of the game: [TALENTS.md](TALENTS.md), [FEATS.md](FEATS.md), [POWERS.md](POWERS.md).
 
-You choose all of them on your character page, with the buttons TALENTS, FEATS and POWERS. A plus on a button means that you have something to choose, and the screen says so too. Pick a tab at the top, then a group, then a name to read about it, and click on LEARN THIS. It works as soon as you close the page. The level-up screen only asks for attributes and skills now. The buttons with the names of your party at the bottom of the menu choose whose talents, feats and powers you see, so you can do this for a companion as well.
+You choose all of them on your character page, with the buttons TALENTS, FEATS and POWERS. A plus on a button means that you have something to choose, and the screen says so too. Pick a tab at the top, then a group, then a name to read about it, and click on LEARN THIS. For the talents, each of your classes has a tab. After a new level the page opens by itself. The level-up screen only asks for attributes and skills now. The buttons with the names of your party at the bottom of the menu choose whose talents, feats and powers you see, so you can do this for a companion as well.
 
-**Talents.** A class gives a point at its first level and at every second level after that, and such a point only buys talents of that class. A few trees, such as Gunslinger, belong to several classes, and each of those can pay. If you have four classes or more, the levels in the last ones give points that buy talents of any class you have.
+**Talents.** A class gives a point at its first level and at every second level after that, and such a point only buys talents from the trees of that class. A Crime Lord gets one at every level. If a tree belongs to several of your classes, each of them can pay. Anybody who is Force Sensitive can take the trees of the Force with the points of any class.
 
 **Feats.** There are two kinds of points:
 
 - ANY FEAT: one at the first level of the character and one at every third level. It buys any feat.
-- A bonus feat of a class: one at every second level of that class. It only buys feats from the list of that class. The menu says for each feat which classes have it on their list. A bonus feat pays first if it can.
+- A bonus feat of a class: one at every second level of that class. It only buys feats from the list of that class. Prestige classes give none. The menu says for each feat which classes have it on their list. A bonus feat pays first if it can.
 
 **Force powers.** You get them with the feat Force Training. Each time you take it, you learn one power and one more for each point of your Wisdom modifier. You can take it six times. If your Wisdom goes up later, you get the additional powers for the feats that you already have. Anybody but a droid can do this: a soldier takes Force Sensitive first, which also gives him Force points, and then Force Training. A Jedi does not need Force Sensitive. Force Training is not on the bonus list of the Jedi, as in the book, so it takes a point for any feat. The lightsaber and Force forms still come from the game.
 
@@ -86,6 +90,19 @@ An ability that is an attack is a move of its own. You press it once, and your c
 
 Some talents push an enemy more than one step down the condition track at once. One attack can move somebody three steps at most. About half of the strong enemies have a talent of their class, too.
 
+### The last fight
+
+Click on LAST FIGHT on the character page. On the left is everybody who fought: you, your companions and your enemies. Click on a name, then on ATTACKS, HITS TAKEN or BONUSES. Click on an attack to see:
+
+- the attack roll against the Defense of the target, or the roll against Will
+- the damage: the dice, the weapon, Strength and your bonuses, and which talents and feats gave them
+- what changed this one hit, such as Severing Strike or the damage reduction of the target
+- steps down the condition track
+
+Which rolls you see depends on how you fight. Attacks of this mod, such as Double Attack, always roll, and you see the roll. An ordinary swing or shot in Jedi Academy combat has no attack roll: when the blade touches, it hits, and Attack against Defense decides how much of the damage gets through. The page shows that share, but not swings that were parried or went past. In Classic combat the game rolls, and kjk does not tell a mod the number. The page shows what was needed, and the roll itself is in the game under Messages, Combat.
+
+The page keeps the last 500 attacks and 32 characters of one fight, until the next fight begins or you close the game or load a save.
+
 ## What is different from the book
 
 - Small hits add up to the damage threshold until nothing has hit the character for 10 seconds, because most hits in Jedi Academy combat are much smaller than at a table. There is a setting for this.
@@ -103,12 +120,14 @@ Some talents push an enemy more than one step down the condition track at once. 
 - The screen where you make your character still has only the three Jedi. kjk does not let a mod change that.
 - A Jedi can take the talents of all the Jedi trees, and it does not matter which kind of Jedi he is.
 - A new class gives you all of its first feats, and not only one. The bonuses of several classes to saving throws add up. For the damage threshold only the best one counts.
-- Levels in a Jedi class that you came back to do not count for the lightsaber forms that the game gives you.
-- The character screen has room for two classes. The others count, but you cannot see them there.
+- What is on the pages about Elite Trooper, Officer, Assassin and Military Engineer in the wiki could not be read when this was made. Those four are written from memory, and their features may differ from the book. The Shaper is not here, because only Yuuzhan Vong can be one.
+- What prestige classes need is simpler than in the book, and also from memory. Features about starships, wealth, contacts and organizations became something that helps in a fight or with skills. A prestige class goes on after its last level in the book, but its feature stops growing at the tenth level.
+- You can come back to a base class about ten times and to a prestige class four times. The screen says when there is no way back left. Choosing a class and then not taking the level uses up one of them.
+- The character screen has room for two classes. The others count, and the tabs of the talent menu show all of them.
 
 ## Settings
 
-In the game, open Options and then Combat Mode. You can turn off each rule there, and change how long the recovery and the second wind take. The key for the class menu is under Controls.
+In the game, open Options and then Combat Mode. You can turn off each rule there, and change how long the recovery and the second wind take. The key for starting over is under Controls.
 
 ## KOTOR I
 
@@ -119,7 +138,7 @@ kjk plays both games, but a mod belongs to one of them. There is a second folder
 - Star Wars: Knights of the Old Republic II
 - [kjk](https://github.com/kjk-engine/kjk), made and tested with version 0.26.0-rc.4
 
-Existing saves work, but levels that you already have stay as they were. If you want to choose them again, see Starting over. You keep all the feats and powers that you have, also those beyond what the new rules would give you, and get new points from your next levels on. A new game has all of the rules from the start.
+Existing saves work, but levels that you already have stay as they were. Levels in a fourth class from before version 1.0 give points that buy talents of any class you have. If you want to choose them again, see Starting over. You keep all the feats and powers that you have, also those beyond what the new rules would give you, and get new points from your next levels on. A new game has all of the rules from the start.
 
 ## Install
 

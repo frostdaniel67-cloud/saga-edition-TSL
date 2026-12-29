@@ -202,13 +202,15 @@ bind_visible = "!mod:saga-edition:any"
 tag = "LBL_BAR4"
 bind_visible = "!mod:saga-edition:any"
 
+# Every level needs a class, so there is no level without a choice.
 [[control]]
 tag = "BTN_AUTO"
-bind_visible = "!mod:saga-edition:any"
+bind_visible = "mod:saga-edition:never"
 
 [[control]]
 tag = "BTN_LEVELUP"
 bind_visible = "!mod:saga-edition:any"
+on_press = "saga-edition:ui_level"
 
 [[control]]
 tag = "LBL_FORCEMASTERY"
@@ -291,9 +293,9 @@ bind_visible = "mod:saga-edition:open"
 [[control]]
 tag = "LBL_SGT_LEFT"
 kind = "label"
-left = 322
+left = 246
 top = 435
-width = 212
+width = 348
 height = 24
 font = "font.small"
 align = "centre middle"
@@ -304,9 +306,9 @@ bind_visible = "mod:saga-edition:open"
 [[control]]
 tag = "BTN_SGT_TAB0"
 kind = "button"
-left = 88
+left = 84
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -316,14 +318,14 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c0"
 bind_text = "mod:saga-edition:b0"
 on_press = "saga-edition:ui_tab0"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b0_on"
 
 [[control]]
 tag = "BTN_SGT_TAB1"
 kind = "button"
-left = 178
+left = 163
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -333,14 +335,14 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c1"
 bind_text = "mod:saga-edition:b1"
 on_press = "saga-edition:ui_tab1"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b1_on"
 
 [[control]]
 tag = "BTN_SGT_TAB2"
 kind = "button"
-left = 268
+left = 242
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -350,14 +352,14 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c2"
 bind_text = "mod:saga-edition:b2"
 on_press = "saga-edition:ui_tab2"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b2_on"
 
 [[control]]
 tag = "BTN_SGT_TAB3"
 kind = "button"
-left = 358
+left = 321
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -367,14 +369,14 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c3"
 bind_text = "mod:saga-edition:b3"
 on_press = "saga-edition:ui_tab3"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b3_on"
 
 [[control]]
 tag = "BTN_SGT_TAB4"
 kind = "button"
-left = 448
+left = 400
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -384,14 +386,14 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c4"
 bind_text = "mod:saga-edition:b4"
 on_press = "saga-edition:ui_tab4"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b4_on"
 
 [[control]]
 tag = "BTN_SGT_TAB5"
 kind = "button"
-left = 538
+left = 479
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -401,14 +403,14 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c5"
 bind_text = "mod:saga-edition:b5"
 on_press = "saga-edition:ui_tab5"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b5_on"
 
 [[control]]
 tag = "BTN_SGT_TAB6"
 kind = "button"
-left = 628
+left = 558
 top = 107
-width = 87
+width = 77
 height = 22
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -418,7 +420,24 @@ text_color = "#33d9b2"
 bind_color = "mod:saga-edition:c6"
 bind_text = "mod:saga-edition:b6"
 on_press = "saga-edition:ui_tab6"
-bind_visible = "mod:saga-edition:open"
+bind_visible = "mod:saga-edition:b6_on"
+
+[[control]]
+tag = "BTN_SGT_TAB7"
+kind = "button"
+left = 637
+top = 107
+width = 77
+height = 22
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_color = "mod:saga-edition:c7"
+bind_text = "mod:saga-edition:b7"
+on_press = "saga-edition:ui_tab7"
+bind_visible = "mod:saga-edition:b7_on"
 
 [[control]]
 tag = "BTN_SGT_TREE0"
@@ -1454,6 +1473,21 @@ bind_text = "mod:saga-edition:d3"
 bind_visible = "mod:saga-edition:m_low"
 
 [[control]]
+tag = "LBL_SGT_ABOUT0"
+kind = "label"
+left = 92
+top = 349
+width = 616
+height = 64
+font = "font.sentences"
+text_size = 0.8
+align = "left top"
+text_color = "#cfe8df"
+text = " "
+bind_strref = "mod:saga-edition:about"
+bind_visible = "mod:saga-edition:m_low"
+
+[[control]]
 tag = "LBL_SGT_NAME1"
 kind = "label"
 left = 92
@@ -1631,7 +1665,7 @@ tag = "BTN_SGT_LEARN"
 kind = "button"
 left = 92
 top = 434
-width = 226
+width = 150
 height = 26
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -1645,9 +1679,9 @@ bind_visible = "mod:saga-edition:can"
 [[control]]
 tag = "BTN_SGT_CLOSE"
 kind = "button"
-left = 538
+left = 598
 top = 434
-width = 170
+width = 110
 height = 26
 border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
 hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
@@ -2401,3 +2435,575 @@ text_color = "#33d9b2"
 text = "BACK"
 on_press = "saga-edition:ui_close"
 bind_visible = "mod:saga-edition:stats"
+
+# The report of the last fight (src/fight.h).
+
+[[control]]
+tag = "BTN_SGF_OPEN"
+kind = "button"
+left = 136
+top = 386
+width = 205
+height = 26
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "LAST FIGHT"
+on_press = "saga-edition:ui_fight"
+bind_visible = "!mod:saga-edition:any"
+
+[[control]]
+tag = "LBL_SGF_BACK"
+kind = "label"
+left = 76
+top = 102
+width = 648
+height = 366
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_back", fill_style = 2, dimension = 8, color = "#ffffff" }
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "LBL_SGF_TITLE"
+kind = "label"
+left = 88
+top = 107
+width = 172
+height = 20
+font = "font.small"
+align = "left middle"
+text_color = "#ffd24a"
+bind_text = "mod:saga-edition:f_title"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "BTN_SGF_WHO0"
+kind = "button"
+left = 86
+top = 130
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f0"
+bind_color = "mod:saga-edition:f0_c"
+on_press = "saga-edition:ui_fighter0"
+bind_visible = "mod:saga-edition:f0_on"
+
+[[control]]
+tag = "BTN_SGF_WHO1"
+kind = "button"
+left = 86
+top = 155
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f1"
+bind_color = "mod:saga-edition:f1_c"
+on_press = "saga-edition:ui_fighter1"
+bind_visible = "mod:saga-edition:f1_on"
+
+[[control]]
+tag = "BTN_SGF_WHO2"
+kind = "button"
+left = 86
+top = 180
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f2"
+bind_color = "mod:saga-edition:f2_c"
+on_press = "saga-edition:ui_fighter2"
+bind_visible = "mod:saga-edition:f2_on"
+
+[[control]]
+tag = "BTN_SGF_WHO3"
+kind = "button"
+left = 86
+top = 205
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f3"
+bind_color = "mod:saga-edition:f3_c"
+on_press = "saga-edition:ui_fighter3"
+bind_visible = "mod:saga-edition:f3_on"
+
+[[control]]
+tag = "BTN_SGF_WHO4"
+kind = "button"
+left = 86
+top = 230
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f4"
+bind_color = "mod:saga-edition:f4_c"
+on_press = "saga-edition:ui_fighter4"
+bind_visible = "mod:saga-edition:f4_on"
+
+[[control]]
+tag = "BTN_SGF_WHO5"
+kind = "button"
+left = 86
+top = 255
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f5"
+bind_color = "mod:saga-edition:f5_c"
+on_press = "saga-edition:ui_fighter5"
+bind_visible = "mod:saga-edition:f5_on"
+
+[[control]]
+tag = "BTN_SGF_WHO6"
+kind = "button"
+left = 86
+top = 280
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f6"
+bind_color = "mod:saga-edition:f6_c"
+on_press = "saga-edition:ui_fighter6"
+bind_visible = "mod:saga-edition:f6_on"
+
+[[control]]
+tag = "BTN_SGF_WHO7"
+kind = "button"
+left = 86
+top = 305
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f7"
+bind_color = "mod:saga-edition:f7_c"
+on_press = "saga-edition:ui_fighter7"
+bind_visible = "mod:saga-edition:f7_on"
+
+[[control]]
+tag = "BTN_SGF_WHO8"
+kind = "button"
+left = 86
+top = 330
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f8"
+bind_color = "mod:saga-edition:f8_c"
+on_press = "saga-edition:ui_fighter8"
+bind_visible = "mod:saga-edition:f8_on"
+
+[[control]]
+tag = "BTN_SGF_WHO9"
+kind = "button"
+left = 86
+top = 355
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f9"
+bind_color = "mod:saga-edition:f9_c"
+on_press = "saga-edition:ui_fighter9"
+bind_visible = "mod:saga-edition:f9_on"
+
+[[control]]
+tag = "BTN_SGF_WHO10"
+kind = "button"
+left = 86
+top = 380
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f10"
+bind_color = "mod:saga-edition:f10_c"
+on_press = "saga-edition:ui_fighter10"
+bind_visible = "mod:saga-edition:f10_on"
+
+[[control]]
+tag = "BTN_SGF_WHO11"
+kind = "button"
+left = 86
+top = 405
+width = 174
+height = 23
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+bind_text = "mod:saga-edition:f11"
+bind_color = "mod:saga-edition:f11_c"
+on_press = "saga-edition:ui_fighter11"
+bind_visible = "mod:saga-edition:f11_on"
+
+[[control]]
+tag = "BTN_SGF_MORE"
+kind = "button"
+left = 86
+top = 434
+width = 174
+height = 26
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "MORE"
+on_press = "saga-edition:ui_fmore"
+bind_visible = "mod:saga-edition:f_more"
+
+[[control]]
+tag = "LBL_SGF_SUM0"
+kind = "label"
+left = 270
+top = 106
+width = 446
+height = 16
+font = "font.sentences"
+text_size = 0.9
+align = "left middle"
+text_color = "#cfe8df"
+bind_text = "mod:saga-edition:y0"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "LBL_SGF_SUM1"
+kind = "label"
+left = 270
+top = 122
+width = 446
+height = 16
+font = "font.sentences"
+text_size = 0.9
+align = "left middle"
+text_color = "#cfe8df"
+bind_text = "mod:saga-edition:y1"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "BTN_SGF_TAB0"
+kind = "button"
+left = 268
+top = 141
+width = 147
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "ATTACKS"
+bind_color = "mod:saga-edition:u0"
+on_press = "saga-edition:ui_report0"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "BTN_SGF_TAB1"
+kind = "button"
+left = 418
+top = 141
+width = 147
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "HITS TAKEN"
+bind_color = "mod:saga-edition:u1"
+on_press = "saga-edition:ui_report1"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "BTN_SGF_TAB2"
+kind = "button"
+left = 568
+top = 141
+width = 147
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "BONUSES"
+bind_color = "mod:saga-edition:u2"
+on_press = "saga-edition:ui_report2"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "BTN_SGF_ROW0"
+kind = "button"
+left = 268
+top = 165
+width = 447
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.sentences"
+align = "left middle"
+text_color = "#33d9b2"
+text_size = 0.85
+padding = 4
+bind_text = "mod:saga-edition:r0"
+bind_color = "mod:saga-edition:r0_c"
+on_press = "saga-edition:ui_blow0"
+bind_visible = "mod:saga-edition:r0_on"
+
+[[control]]
+tag = "BTN_SGF_ROW1"
+kind = "button"
+left = 268
+top = 187
+width = 447
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.sentences"
+align = "left middle"
+text_color = "#33d9b2"
+text_size = 0.85
+padding = 4
+bind_text = "mod:saga-edition:r1"
+bind_color = "mod:saga-edition:r1_c"
+on_press = "saga-edition:ui_blow1"
+bind_visible = "mod:saga-edition:r1_on"
+
+[[control]]
+tag = "BTN_SGF_ROW2"
+kind = "button"
+left = 268
+top = 209
+width = 447
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.sentences"
+align = "left middle"
+text_color = "#33d9b2"
+text_size = 0.85
+padding = 4
+bind_text = "mod:saga-edition:r2"
+bind_color = "mod:saga-edition:r2_c"
+on_press = "saga-edition:ui_blow2"
+bind_visible = "mod:saga-edition:r2_on"
+
+[[control]]
+tag = "BTN_SGF_ROW3"
+kind = "button"
+left = 268
+top = 231
+width = 447
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.sentences"
+align = "left middle"
+text_color = "#33d9b2"
+text_size = 0.85
+padding = 4
+bind_text = "mod:saga-edition:r3"
+bind_color = "mod:saga-edition:r3_c"
+on_press = "saga-edition:ui_blow3"
+bind_visible = "mod:saga-edition:r3_on"
+
+[[control]]
+tag = "BTN_SGF_ROW4"
+kind = "button"
+left = 268
+top = 253
+width = 447
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.sentences"
+align = "left middle"
+text_color = "#33d9b2"
+text_size = 0.85
+padding = 4
+bind_text = "mod:saga-edition:r4"
+bind_color = "mod:saga-edition:r4_c"
+on_press = "saga-edition:ui_blow4"
+bind_visible = "mod:saga-edition:r4_on"
+
+[[control]]
+tag = "BTN_SGF_ROW5"
+kind = "button"
+left = 268
+top = 275
+width = 447
+height = 21
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.sentences"
+align = "left middle"
+text_color = "#33d9b2"
+text_size = 0.85
+padding = 4
+bind_text = "mod:saga-edition:r5"
+bind_color = "mod:saga-edition:r5_c"
+on_press = "saga-edition:ui_blow5"
+bind_visible = "mod:saga-edition:r5_on"
+
+[[control]]
+tag = "LBL_SGF_E0"
+kind = "label"
+left = 272
+top = 300
+width = 442
+height = 27
+font = "font.sentences"
+text_size = 0.8
+align = "left top"
+text_color = "#ffd24a"
+bind_text = "mod:saga-edition:e0"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "LBL_SGF_E1"
+kind = "label"
+left = 272
+top = 327
+width = 442
+height = 27
+font = "font.sentences"
+text_size = 0.8
+align = "left top"
+text_color = "#cfe8df"
+bind_text = "mod:saga-edition:e1"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "LBL_SGF_E2"
+kind = "label"
+left = 272
+top = 354
+width = 442
+height = 27
+font = "font.sentences"
+text_size = 0.8
+align = "left top"
+text_color = "#cfe8df"
+bind_text = "mod:saga-edition:e2"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "LBL_SGF_E3"
+kind = "label"
+left = 272
+top = 381
+width = 442
+height = 27
+font = "font.sentences"
+text_size = 0.8
+align = "left top"
+text_color = "#cfe8df"
+bind_text = "mod:saga-edition:e3"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "LBL_SGF_E4"
+kind = "label"
+left = 272
+top = 408
+width = 442
+height = 27
+font = "font.sentences"
+text_size = 0.8
+align = "left top"
+text_color = "#cfe8df"
+bind_text = "mod:saga-edition:e4"
+bind_visible = "mod:saga-edition:fight"
+
+[[control]]
+tag = "BTN_SGF_UP"
+kind = "button"
+left = 268
+top = 436
+width = 110
+height = 24
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "EARLIER"
+on_press = "saga-edition:ui_up"
+bind_visible = "mod:saga-edition:r_up"
+
+[[control]]
+tag = "BTN_SGF_DOWN"
+kind = "button"
+left = 382
+top = 436
+width = 110
+height = 24
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "LATER"
+on_press = "saga-edition:ui_down"
+bind_visible = "mod:saga-edition:r_down"
+
+[[control]]
+tag = "BTN_SGF_CLOSE"
+kind = "button"
+left = 598
+top = 436
+width = 110
+height = 24
+border = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#ffffff" }
+hilight = { corner = "uibit_brdr_16gc", edge = "uibit_brdr_16ge", fill = "sge_btn", fill_style = 2, dimension = 8, color = "#fffbb0" }
+font = "font.small"
+align = "centre middle"
+text_color = "#33d9b2"
+text = "BACK"
+on_press = "saga-edition:ui_close"
+bind_visible = "mod:saga-edition:fight"

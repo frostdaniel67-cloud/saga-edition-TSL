@@ -4,7 +4,7 @@ All 228 talents in 50 trees. What a talent needs is in brackets. The 77 talents 
 
 ## Consular
 
-For Jedi.
+For: Jedi, Jedi Knight, Jedi Master.
 
 - **Adept Negotiator**. You weaken an enemy with words. If they beat its Will, it moves one step down the condition track. It does not work on droids. *Ability: ready again after 10 seconds.*
 - **Master Negotiator** (level 5, Adept Negotiator). An enemy who loses heart because of Adept Negotiator moves two steps and not one.
@@ -16,7 +16,7 @@ For Jedi.
 
 ## Guardian
 
-For Jedi.
+For: Jedi, Jedi Knight, Imperial Knight.
 
 - **Exposing Strike**. A lightsaber hit leaves your target open for 3 seconds. It has 2 less Defense, and Dastardly Strike works on it.
 - **Resilience** (level 3). You shake it off and climb two steps up the condition track. *Ability: ready again after 20 seconds.*
@@ -28,7 +28,7 @@ For Jedi.
 
 ## Sentinel
 
-For Jedi.
+For: Jedi, Jedi Knight.
 
 - **Dark Side Scourge**. Every attack that you make in melee deals your Charisma modifier as extra damage, and at least 1, to a target that has fallen to the dark side.
 - **Resist the Dark Side** (level 3). +2 to all saving throws.
@@ -38,7 +38,7 @@ For Jedi.
 
 ## Lightsaber Combat
 
-For Jedi.
+For: Jedi, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight.
 
 - **Lightsaber Defense I**. +1 to Defense while you hold a lightsaber.
 - **Lightsaber Defense II** (level 5, Lightsaber Defense I). Another +1 to Defense while you hold a lightsaber.
@@ -52,7 +52,7 @@ For Jedi.
 
 ## Duelist
 
-For Jedi. From level 7.
+For: Jedi Knight, Jedi Master, Imperial Knight.
 
 - **Severing Strike** (level 7). A lightsaber hit that reaches the damage threshold of your target moves it one step further down the condition track. The blow that does it deals only half damage.
 - **Force Fortification** (level 7). A terrible blow, twice as strong as your damage threshold, deals only half of its damage to you. You can do this once a minute.
@@ -62,7 +62,7 @@ For Jedi. From level 7.
 
 ## Lightsaber Forms
 
-For Jedi. From level 7.
+For: Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight.
 
 - **Ataru** (level 7). Your Dexterity counts for the damage of your lightsaber when it is higher than your Strength.
 - **Djem So** (level 7). When somebody hits you in melee, you strike back: +2 to attack and damage for 4 seconds.
@@ -79,7 +79,7 @@ For Jedi. From level 7.
 
 ## Alter
 
-For Jedi, in the tab FORCE.
+For: Jedi, Force Adept, Force Disciple, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight, and everybody else who feels the Force.
 
 - **Telekinetic Power**. The Force flows back to you: you get 1 Force point every 3 seconds in a fight.
 - **Telekinetic Savant**. You get 25 Force points back. Once in every fight. *Ability: once in every fight.*
@@ -87,7 +87,7 @@ For Jedi, in the tab FORCE.
 
 ## Control
 
-For Jedi, in the tab FORCE.
+For: Jedi, Force Adept, Force Disciple, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight, and everybody else who feels the Force.
 
 - **Damage Reduction 10**. Every attack deals 10 less damage to you for a minute. *Ability: costs 25 Force points, ready again after 60 seconds.*
 - **Equilibrium**. You take a breath, and every step down the condition track is gone. *Ability: costs 15 Force points, ready again after 30 seconds.*
@@ -96,7 +96,7 @@ For Jedi, in the tab FORCE.
 
 ## Sense
 
-For Jedi, in the tab FORCE.
+For: Jedi, Force Adept, Force Disciple, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight, and everybody else who feels the Force.
 
 - **Force Perception**. The Force sees for you: +4 to Awareness.
 - **Foresight** (Force Perception). You see the first blow before it falls. You have +2 to Defense in the first 10 seconds of every fight.
@@ -104,7 +104,7 @@ For Jedi, in the tab FORCE.
 
 ## Dark Side
 
-For Jedi, in the tab FORCE.
+For: Jedi, Force Adept, Force Disciple, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight, and everybody else who feels the Force.
 
 - **Power of the Dark Side**. You let your anger in: +2 to attack and damage for 12 seconds. It takes you one step closer to the dark side. *Ability: costs 10 Force points, ready again after 20 seconds.*
 - **Swift Power** (Power of the Dark Side). You get 30 Force points back. Once in every fight. *Ability: once in every fight.*
@@ -113,7 +113,7 @@ For Jedi, in the tab FORCE.
 
 ## Force Adept
 
-For Jedi, in the tab FORCE. From level 7.
+For: Force Adept, Force Disciple.
 
 - **Force Power Adept** (level 7). You get 1 Force point every 3 seconds in a fight. It works together with Telekinetic Power.
 - **Force Treatment** (level 7). You heal with the Force: +4 to Treat Injury.
@@ -121,7 +121,7 @@ For Jedi, in the tab FORCE. From level 7.
 
 ## Force Item
 
-For Jedi, in the tab FORCE. From level 7.
+For: Force Adept, Force Disciple.
 
 - **Attune Weapon** (level 7). Your weapon is a part of you: +1 to attack.
 - **Empower Weapon** (level 7). The Force is in your weapon: +2 damage.
@@ -130,7 +130,7 @@ For Jedi, in the tab FORCE. From level 7.
 
 ## Dark Side Devotee
 
-For Jedi, in the tab FORCE. From level 7.
+For: Force Adept, Force Disciple, Sith Apprentice.
 
 - **Channel Aggression** (level 7). You deal half your level as extra damage to a target that is open: stunned, held, blind or on the ground.
 - **Channel Anger** (level 7, Channel Aggression). You rage: +2 to attack and damage in melee for 30 seconds. *Ability: costs 15 Force points, ready again after 60 seconds.*
@@ -139,7 +139,7 @@ For Jedi, in the tab FORCE. From level 7.
 
 ## Sith
 
-For Jedi, in the tab FORCE. From level 7.
+For: Sith Apprentice, Sith Lord.
 
 - **Dark Healing** (level 7). You take the life of an enemy: 10 damage plus your level, and you heal as much. *Ability: costs 20 Force points, ready again after 20 seconds.*
 - **Improved Dark Healing** (level 7, Dark Healing). Dark Healing takes and heals half as much again.
@@ -151,7 +151,7 @@ For Jedi, in the tab FORCE. From level 7.
 
 ## Armor Specialist
 
-For soldiers.
+For: Soldier, Elite Trooper.
 
 - **Armored Defense**. Your Defense counts your level, or your armor plus half your level, whichever is higher.
 - **Improved Armored Defense** (level 5, Armored Defense). Your Defense counts your level plus half your armor, or your armor plus half your level, whichever is higher.
@@ -161,7 +161,7 @@ For soldiers.
 
 ## Brawler
 
-For soldiers.
+For: Soldier, Gladiator, Martial Arts Master.
 
 - **Melee Smash**. +1 damage with melee weapons and without a weapon.
 - **Stunning Strike** (level 3, Melee Smash). A melee hit that reaches the damage threshold of your target moves it one step further down the condition track.
@@ -171,7 +171,7 @@ For soldiers.
 
 ## Commando
 
-For soldiers.
+For: Soldier, Elite Trooper, Officer, Droid Commander, Military Engineer, Vanguard.
 
 - **Tough as Nails**. You can catch your second wind more often. It works together with Extra Second Wind.
 - **Battle Analysis**. You see who is about to fall. The whole party deals 2 more damage to your target for 12 seconds. *Ability: ready again after 15 seconds.*
@@ -183,7 +183,7 @@ For soldiers.
 
 ## Weapon Specialist
 
-For soldiers.
+For: Soldier, Elite Trooper.
 
 - **Devastating Attack**. The damage threshold of everybody you hit counts as 5 points lower.
 - **Penetrating Attack**. Armor helps less against you: +1 damage.
@@ -191,7 +191,7 @@ For soldiers.
 
 ## Weapon Master
 
-For soldiers. From level 7.
+For: Elite Trooper, Gladiator, Martial Arts Master.
 
 - **Controlled Burst** (level 7). +1 to attack with a ranged weapon.
 - **Exotic Weapon Mastery** (level 7). You can use everything as a weapon: +1 to attack in melee.
@@ -203,7 +203,7 @@ For soldiers. From level 7.
 
 ## Awareness
 
-For scouts.
+For: Scout, Bounty Hunter, Enforcer, Pathfinder.
 
 - **Acute Senses**. +4 to Awareness.
 - **Expert Tracker** (Acute Senses). Your prey does not get away. You deal 2 more damage to an enemy who runs.
@@ -214,7 +214,7 @@ For scouts.
 
 ## Camouflage
 
-For scouts.
+For: Scout, Assassin, Infiltrator, Vanguard.
 
 - **Hidden Movement** (Improved Stealth). +3 to Stealth, and +1 to Defense on the move.
 - **Improved Stealth**. +4 to Stealth.
@@ -222,7 +222,7 @@ For scouts.
 
 ## Fringer
 
-For scouts.
+For: Scout, Improviser, Independent Droid, Pathfinder.
 
 - **Long Stride**. You move 15 percent faster.
 - **Barter**. You know what things are worth: +4 to Persuade.
@@ -231,7 +231,7 @@ For scouts.
 
 ## Survivor
 
-For scouts.
+For: Scout, Pathfinder.
 
 - **Surefooted**. The condition track does not slow you down.
 - **Evasion**. Explosions deal only half of their damage to you.
@@ -240,7 +240,7 @@ For scouts.
 
 ## Fortune
 
-For scoundrels.
+For: Scoundrel, Gunslinger, Charlatan, Master Privateer.
 
 - **Fool's Luck**. Luck is with you: +1 to attack and Defense for the rest of the fight. *Ability: ready again after 60 seconds.*
 - **Fortune's Favor**. When your hit reaches the damage threshold of a target, you have +3 to attack for 4 seconds.
@@ -250,7 +250,7 @@ For scoundrels.
 
 ## Misfortune
 
-For scoundrels.
+For: Scoundrel, Bounty Hunter, Assassin, Outlaw.
 
 - **Dastardly Strike**. When you hit a target that is stunned, held, knocked down, blind or otherwise open, it moves one step down the condition track. The hit does not have to reach the damage threshold.
 - **Skirmisher**. +1 to attack while you are on the move, and for 2 seconds after that.
@@ -262,7 +262,7 @@ For scoundrels.
 
 ## Slicer
 
-For scoundrels, technicians.
+For: Scoundrel, Technician, Improviser, Independent Droid, Saboteur.
 
 - **Gimmick**. +3 to Computer Use.
 - **Master Slicer** (Gimmick). Another +4 to Computer Use.
@@ -270,7 +270,7 @@ For scoundrels, technicians.
 
 ## Spacer
 
-For scoundrels, technicians.
+For: Scoundrel, Technician, Ace Pilot, Master Privateer.
 
 - **Hyperdriven**. One moment of glory: half your level to attack, up to +10, for 4 seconds. Once every 5 minutes. *Ability: ready again after 5 minutes.*
 - **Spacehound**. You learned to fight in narrow corridors: +1 to Defense.
@@ -279,7 +279,7 @@ For scoundrels, technicians.
 
 ## Influence
 
-For nobles.
+For: Noble, Crime Lord, Charlatan, Corporate Agent, Enforcer.
 
 - **Presence**. You frighten an enemy. If your words beat its Will, it has -3 to attack and to all saving throws for 12 seconds. *Ability: ready again after 10 seconds.*
 - **Demand Surrender** (Presence). An enemy with half of its vitality or less has to give up. If your words beat its Will, it does nothing for 30 seconds. Once in every fight. *Ability: once in every fight.*
@@ -288,7 +288,7 @@ For nobles.
 
 ## Inspiration
 
-For nobles.
+For: Noble, Medic.
 
 - **Bolster Ally**. You help the member of your party who needs it most: one step up the condition track, and half your level in vitality. *Ability: ready again after 12 seconds.*
 - **Inspire Confidence**. You give everybody confidence: the whole party has +1 to attack and to all saving throws for the rest of the fight. *Ability: ready again after 60 seconds.*
@@ -298,7 +298,7 @@ For nobles.
 
 ## Leadership
 
-For nobles.
+For: Noble, Officer, Corporate Agent, Droid Commander, Imperial Knight.
 
 - **Born Leader**. You lead: the whole party has +1 to attack for the rest of the fight. *Ability: ready again after 60 seconds.*
 - **Coordinate**. Everybody helps everybody: the whole party has +1 to Defense for 30 seconds. *Ability: ready again after 45 seconds.*
@@ -309,7 +309,7 @@ For nobles.
 
 ## Lineage
 
-For nobles.
+For: Noble, Charlatan.
 
 - **Connections**. You know the right people: +4 to Persuade.
 - **Educated**. You had good teachers: +1 to all skills.
@@ -319,7 +319,7 @@ For nobles.
 
 ## Outlaw Tech
 
-For technicians.
+For: Technician, Improviser, Independent Droid, Military Engineer, Saboteur.
 
 - **Fast Repairs**. You patch your armor and yourself: you heal 15 points plus your level. *Ability: ready again after 45 seconds.*
 - **Hotwire**. +4 to Security.
@@ -328,7 +328,7 @@ For technicians.
 
 ## Gunslinger
 
-For soldiers, scouts, scoundrels, technicians. From level 7.
+For: Ace Pilot, Gunslinger, Outlaw.
 
 - **Trigger Work** (level 7, Point-Blank Shot). +1 to attack with a ranged weapon.
 - **Debilitating Shot** (level 7, base attack bonus 5). Stand still for 2 seconds to aim. After that, a ranged hit moves your target one step down the condition track, even if it does not reach the damage threshold. This works on each target once every 6 seconds.
@@ -341,7 +341,7 @@ For soldiers, scouts, scoundrels, technicians. From level 7.
 
 ## Bounty Hunter
 
-For soldiers, scouts, scoundrels. From level 7.
+For: Bounty Hunter, Enforcer.
 
 - **Hunter's Mark** (level 7). Like Debilitating Shot, but for every weapon: when you have stood still for 2 seconds, your hit moves the target one step down.
 - **Hunter's Target** (level 7, Hunter's Mark). You choose your target. The whole party deals 4 more damage to it for the rest of the fight. Once in every fight. *Ability: once in every fight.*
@@ -352,7 +352,7 @@ For soldiers, scouts, scoundrels. From level 7.
 
 ## Military Tactics
 
-For soldiers, nobles. From level 7.
+For: Officer, Corporate Agent, Droid Commander, Military Engineer.
 
 - **Assault Tactics** (level 7). You choose a target. The whole party deals 4 more damage to it for 12 seconds. *Ability: ready again after 20 seconds.*
 - **Deployment Tactics** (level 7). You send everybody to the right place: +2 to attack for the whole party for 12 seconds. *Ability: ready again after 25 seconds.*
@@ -366,7 +366,7 @@ For soldiers, nobles. From level 7.
 
 ## Infamy
 
-For scoundrels, nobles. From level 7.
+For: Crime Lord, Charlatan, Master Privateer, Outlaw.
 
 - **Inspire Fear I** (level 7). Enemies within 10 meters who are not of a higher level than you have -1 to attack.
 - **Inspire Fear II** (level 7, Inspire Fear I). The -1 of Inspire Fear is -2.
@@ -375,7 +375,7 @@ For scoundrels, nobles. From level 7.
 
 ## Mastermind
 
-For scoundrels, nobles. From level 7.
+For: Crime Lord, Corporate Agent.
 
 - **Attract Minion** (level 7). People work for you. They send you 3,000 credits when you learn this.
 - **Impel Ally I** (level 7). You drive a friend on: the member of your party next to you is 50 percent faster for 9 seconds. *Ability: ready again after 12 seconds.*
@@ -383,7 +383,7 @@ For scoundrels, nobles. From level 7.
 
 ## Jedi Battlemaster
 
-For Jedi. From level 7.
+For: Jedi Knight, Jedi Master.
 
 - **Jedi Battle Commander** (level 7, Battle Meditation). You lead from the front: +2 to attack for the whole party for 20 seconds. *Ability: costs 15 Force points, ready again after 45 seconds.*
 - **Defensive Circle** (level 7, Jedi Battle Commander). Back to back: the whole party has +2 to Defense for 20 seconds. *Ability: costs 15 Force points, ready again after 45 seconds.*
@@ -391,14 +391,14 @@ For Jedi. From level 7.
 
 ## Jedi Healer
 
-For Jedi.
+For: Jedi, Medic.
 
 - **Healing Boost**. What you heal with an ability or a new Force power heals half your level more.
 - **Soothe**. You take the pain away: the member of your party who needs it most climbs two steps up the condition track. *Ability: costs 10 Force points, ready again after 18 seconds.*
 
 ## Light Side
 
-For Jedi, in the tab FORCE.
+For: Jedi, Force Adept, Force Disciple, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight, and everybody else who feels the Force.
 
 - **At Peace**. You are calm: +3 to Defense and to all saving throws, and -3 to attack, for 15 seconds. *Ability: ready again after 30 seconds.*
 - **Focused Attack**. Your attacks deal 3 more damage to those who have fallen to the dark side.
@@ -406,21 +406,21 @@ For Jedi, in the tab FORCE.
 
 ## Guardian Spirit
 
-For Jedi, in the tab FORCE.
+For: Jedi, Force Adept, Force Disciple, Jedi Knight, Jedi Master, Sith Apprentice, Sith Lord, Imperial Knight, and everybody else who feels the Force.
 
 - **Guardian Spirit**. Somebody watches over you: +1 to all saving throws and to Defense while you have half of your vitality or less.
 - **Manifest Guardian Spirit** (Guardian Spirit). Your guardian appears. The whole party has +1 to attack and +2 to saving throws for 30 seconds. *Ability: ready again after 60 seconds.*
 
 ## Ambusher
 
-For soldiers.
+For: Soldier, Vanguard.
 
 - **Ambush Specialist**. +2 to attack in the first 10 seconds of every fight.
 - **Destructive Ambusher** (Ambush Specialist). +4 damage in the first 10 seconds of every fight.
 
 ## Mercenary
 
-For soldiers.
+For: Soldier.
 
 - **Combined Fire** (Coordinated Attack). The whole party deals 3 more damage to an enemy for 15 seconds. *Ability: ready again after 20 seconds.*
 - **Dirty Fighting**. Attacks against somebody who is down the condition track deal 2 more damage.
@@ -429,14 +429,14 @@ For soldiers.
 
 ## Trooper
 
-For soldiers.
+For: Soldier, Elite Trooper.
 
 - **Comrades in Arms**. You fight better together: +1 to attack for the whole party for 30 seconds. *Ability: ready again after 45 seconds.*
 - **Phalanx**. The whole party has +2 to Defense for 10 seconds. *Ability: ready again after 30 seconds.*
 
 ## Mandalorian Warrior
 
-For soldiers. From level 7.
+For: Bounty Hunter, Elite Trooper, Gladiator, Vanguard.
 
 - **Mandalorian Advance** (level 7). You are twice as fast for 6 seconds. Once in every fight. *Ability: once in every fight.*
 - **Mandalorian Ferocity** (level 7). +6 damage for 6 seconds. Once in every fight. *Ability: once in every fight.*
@@ -444,14 +444,14 @@ For soldiers. From level 7.
 
 ## Unpredictable
 
-For scouts.
+For: Scout, Martial Arts Master.
 
 - **Aggressive Surge**. Your second wind also gives you +3 to attack and damage for 8 seconds.
 - **Fade Away**. You step out of the line of fire: +4 to Defense and 30 percent faster for 5 seconds. *Ability: ready again after 18 seconds.*
 
 ## Opportunist
 
-For scoundrels.
+For: Scoundrel, Master Privateer.
 
 - **Advantageous Opening**. Attacks against somebody who is open deal 3 more damage.
 - **Retribution**. +2 to attack while a member of your party is down.
@@ -459,7 +459,7 @@ For scoundrels.
 
 ## Recklessness
 
-For scoundrels.
+For: Scoundrel, Melee Duelist, Outlaw.
 
 - **Find Openings**. You see the gap: +4 to attack for 5 seconds. *Ability: ready again after 14 seconds.*
 - **Risk for Reward** (Find Openings). +2 damage and -1 to Defense.
@@ -467,14 +467,14 @@ For scoundrels.
 
 ## Assassin
 
-For scouts, scoundrels. From level 7.
+For: Assassin, Infiltrator.
 
 - **Murderous Arts I** (level 7). Attacks against somebody who is down the condition track deal 3 more damage.
 - **Sniping Assassin** (level 7). +4 damage while you have stood still for 2 seconds.
 
 ## Fencing
 
-For nobles.
+For: Noble, Melee Duelist.
 
 - **Noble Fencing Style**. You fight with style: +1 to attack and Defense in melee.
 - **Demoralizing Defense** (Noble Fencing Style). You make it look easy. An enemy has -5 to attack for 6 seconds. *Ability: ready again after 16 seconds.*

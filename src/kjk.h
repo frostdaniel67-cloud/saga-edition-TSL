@@ -28,7 +28,7 @@ enum { SG_PARTY = 1, SG_KNOWN = 2, SG_FLOORED = 4, SG_HIT = 8, SG_SURGE = 16, SG
 
 // What the talents need to remember. Only the host has it.
 #include "feats.h"
-enum { BUFFS = 10, FLARES = 4, WAITS = 16, QUEUE = 16 };
+enum { BUFFS = 10, FLARES = 4, WAITS = 16, QUEUE = 8 };
 typedef struct { u32 until; i8 ac, attack, save, damage; } Buff;
 // An ability that a character is about to do, or a blow of it that is about to land.
 typedef struct { u32 at, target; u8 act, stage, left, pad; } Move;
@@ -69,11 +69,12 @@ typedef struct {
     u8 name, asked_name;  // the number of its name in NAMES plus 1
     Move moves[3];
     u32 page_of;     // whom the menus of this player are about
+    u32 viewed;      // whom the game's own pages are about
+    u32 foe;         // Familiar Foe
     u32 busy_until;  // a move is running
     u32 moved;       // when it last moved down the condition track
     u32 next_alone;  // when a companion may use the next ability
 } Talents;
-_Static_assert(sizeof(Talents) == 388, "Talents");
 enum { TL_OPEN = 1, TL_DARK = 2, TL_FELL = 4, TL_SPARED = 8, TL_FAITH = 16, TL_ZEAL = 32, TL_DROID = 64, TL_ASKED = 128 };
 enum { TM_SABER = 1, TM_SLOW = 2, TM_RUNS = 4, TM_EXTRA = 8, TM_PARTY = 16, TM_MELEE_HIT = 32, TM_FIGHTS = 64, TM_HEARD = 128 };
 enum { OW_FAVOR = 1, OW_REDIRECT = 2, OW_WARRIOR = 4 };
@@ -82,14 +83,27 @@ enum { OW_FAVOR = 1, OW_REDIRECT = 2, OW_WARRIOR = 4 };
 // 1: the talent menu, when a button of it was pressed.
 // `slots` are the talent points of each class, and `bonus` the bonus feats. `given` are the feats
 // of the game that a class gave by itself, which cost nothing.
+enum { MOST_KINDS = 8, NOBODY = 255 };
 typedef struct {
-    u32 has[KNOWN32], given[GAME32];
-    u8 slots[6], general, classes, level, bab, button, droid;
-    u8 bonus[6], feats, powers;  // any feat, and how many Force powers there are to choose in all
-    u8 score[6], marks, chosen;  // `marks`: feats of a list of some class that a point for any feat paid for
+    u32 has[KNOWN32], given[GAME32], full[2];  // `full`: classes that have no row left for coming back
+    u8 kind[MOST_KINDS], levels[MOST_KINDS];   // the classes and the levels in them
+    u8 slots[MOST_KINDS], bonus[MOST_KINDS];   // the talent points and the bonus feats of each of them
+    u8 kinds, general, level, bab, button, droid, feats, powers;  // points without a class, any feat, and Force powers
+    u8 score[6], chosen, last;    // `last`: the place in the menu of the class that the next level goes to, or 255
     u8 party[4];  // who is in the party: 1 the player, 2 somebody without a known name, and from 3 on NAMES; `chosen` is the one of them that the page is about
+    u8 good_evil, waiting, last_kind, pad;  // `waiting`: what was chosen and is not learned yet
 } Info;
-_Static_assert(sizeof(Info) == 116, "Info");
+_Static_assert(sizeof(Info) % 4 == 0, "Info");
+
+// The levels that the game does not show to a mod: those in the fourth class of a character and in all
+// after it. The whole party keeps one list together, because a companion who leaves forgets everything.
+// `who` is the name of the character (Talents.name), and `row` is the row of classes.2da, or 255 for
+// levels from before version 1.0.
+typedef struct { u8 who, row, levels; } Held;
+enum { MOST_HELD = 40, TALENTS_SIZE = 384 };
+typedef struct { u16 change; u8 count, pad; Held held[MOST_HELD]; } Careers;
+_Static_assert(sizeof(Careers) == 124, "Careers");
+_Static_assert(sizeof(Talents) == TALENTS_SIZE && TALENTS_SIZE + sizeof(Careers) <= 512, "Talents");
 // 2: what became of an ability of the player.
 typedef struct { u16 feat, what, seconds, pad; } Said;
 enum { SAY_NOT_READY = 1, SAY_FAILED, SAY_WORKED, SAY_NOBODY, SAY_HEALTHY, SAY_NO_SABER };
@@ -113,6 +127,39 @@ typedef struct {
     Effect effect[MOST_EFFECTS];
 } Stats;
 _Static_assert(sizeof(Stats) == 124, "Stats");
+
+// The report of the last fight (src/fight.h). 6: a hit, and what this mod did to its damage.
+typedef struct { u16 feat; i8 amount; u8 how; } Why;  // a talent or one of WHY_*, and BY_*
+enum { BY_POINTS, BY_MORE, BY_LESS, BY_SOAK };  // points, percent more, percent less, and points less
+enum { MOST_WHYS = 6, HIT_STOPPED = 1, HIT_REACHED = 2 };
+typedef struct {
+    u32 by, target;
+    i32 base, end;        // the damage before and after this mod, in hundredths of a point
+    u16 spell;
+    u8 source, delivery, type, was, step, flags;  // `was` and `step`: the condition track before and after
+    u16 threshold;
+    i16 points;           // what the attacker adds to every hit
+    Why why[MOST_WHYS];
+} Hit;
+_Static_assert(sizeof(Hit) == 52, "Hit");
+// 7: rolls that this mod makes itself: a blow of an ability, or words and the Force against the Will.
+typedef struct { u32 by, target; u16 feat; i16 bonus, against, damage; u8 d20, will, outcome, dice; } Roll;
+enum { MOST_ROLLS = 6, ROLL_MISS = 0, ROLL_HIT, ROLL_CRITICAL };
+typedef struct { u32 count; Roll roll[MOST_ROLLS]; } Rolls;
+// 8: somebody in the fight: the weapon, and what the bonuses to attack and damage are made of.
+typedef struct { u16 feat; i8 attack, damage; } Part;
+enum { MOST_PARTS = 22, FIGHTER_PARTY = 1 };
+typedef struct {
+    u32 id;
+    u8 level, class, flags, count, weapon, dice, die, bonus_dice, bonus_die, threat, times, bab;
+    i16 defense, effects;  // all changes to the attack that run on the character
+    i8 strength, dexterity, plus_damage, plus_attack, attack, damage, pad[2];
+    Part part[MOST_PARTS];
+} Fighter;
+_Static_assert(sizeof(Fighter) == 28 + 4 * MOST_PARTS, "Fighter");
+// 9: a name, two letters in each number (override/sge_do.nss).
+typedef struct { u32 id; u16 part, pad, two[8]; } Called;
+enum { WHY_LEVEL = 3000, WHY_TRACK, WHY_MARK, WHY_PARTY, WHY_RANK, WHY_SOAK, WHY_CROWD, WHY_END };
 
 typedef struct { u64 now; u32 attacker, target; i32 damage; u16 spell; u8 source, delivery, type, lasting, comps, r; u32 pad; } DamageCtx;
 typedef struct { u32 entity; u16 index, len; } CompHeader;
@@ -159,7 +206,7 @@ _Static_assert(sizeof(MoveOut) == 56, "MoveOut");
 // The companions of both games, by their tags. override/sge_do.nss has the same list.
 static const char *const NAMES[] = {"ATTON", "BAO-DUR", "MANDALORE", "G0-T0", "HANDMAIDEN", "HK-47", "KREIA", "MIRA", "T3-M4", "VISAS", "HANHARR", "DISCIPLE", "NIMA",
     "BASTILA", "CANDEROUS", "CARTH", "JOLEE", "JUHANI", "MISSION", "ZAALBAR"};
-enum { MOST_NAMES = sizeof NAMES / sizeof *NAMES };
+enum { MOST_NAMES = sizeof NAMES / sizeof *NAMES, NAME_PLAYER = MOST_NAMES + 2 };  // the number of a name counts from 2; 1 is somebody else
 
 static u8 io[4096] __attribute__((aligned(16)));
 // Whole words where that is possible, because kjk counts every instruction of a call.

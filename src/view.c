@@ -6,6 +6,7 @@
 #include "words.h"
 #include "talents.h"
 #include "looks.h"
+#include "picks.h"
 
 typedef struct { float x, y, nx, ny, depth; u32 flags; } ScreenPoint;
 VIEW(read_frame_info) i32 read_frame_info(Frame *out);
@@ -40,14 +41,16 @@ static u64 pulsed, beaten;
 static u32 own_id;
 static u8 rows[8192] __attribute__((aligned(8)));
 static const char *const STATE[6] = {"", "CONDITION -1", "CONDITION -2", "CONDITION -5", "CONDITION -10", "HELPLESS"};
+static int differs(const void *a, const void *b, int bytes) { const u8 *x = a, *y = b; for (int i = 0; i < bytes; i++) if (x[i] != y[i]) return 1; return 0; }
 static int length(const char *s) { int n = 0; while (s[n]) n++; return n; }
 
 // ---------------------------------------------------------------- The talent menu
 enum { SLOTS = 12 };
-enum { TALENTS, FEATS_MENU, POWERS };
-enum { B_LEARNED = 5, B_OPEN = 10, B_CLOSE, B_LEARN, B_STATS, B_FEATS, B_POWERS, B_TAB = 20, B_SLOT = 30, B_TREE = 50, B_WHO = 66 };
-static int open, stats_open, mode, tab, tree, chosen;
+enum { TALENTS, FEATS_MENU, POWERS };  // and LEVEL, the page after a new level
+enum { B_LEARNED = 5, B_OPEN = 10, B_CLOSE, B_LEARN, B_STATS, B_FEATS, B_POWERS, B_TAB = 20, B_SLOT = 30, B_TREE = 50, B_WHO = 66, B_LEVEL = 90, B_POLL = 93, B_TAKE = 95, B_PICK, B_KEEP, B_CLASS = 100 };
+static int open, picking, option, watch, watch_level, stats_open, mode, tab, tree, chosen;
 static u64 said_at;
+static int polled, soon;
 static Info info;
 
 // "s7_on": the name of a value of one of the places in the list.
@@ -70,7 +73,7 @@ static void add(const char *s) { while (*s && line_end < 158) line[line_end++] =
 static void add_number(int n)
 {
     if (n < 0) line[line_end++] = '-', n = -n;
-    if (n >= 1000) line[line_end++] = (char)('0' + n / 1000 % 10);
+    for (int d = 100000; d >= 1000; d /= 10) if (n >= d) line[line_end++] = (char)('0' + n / d % 10);
     if (n >= 100) line[line_end++] = (char)('0' + n / 100 % 10);
     if (n >= 10) line[line_end++] = (char)('0' + n / 10 % 10);
     line[line_end++] = (char)('0' + n % 10);
@@ -81,18 +84,18 @@ static void add_signed(int n) { if (n >= 0) add("+"); add_number(n); }
 static int knows(int f) { return knows_of(&info, f); }
 
 // The points, counted again when the rules tell something new.
-static const char *const KIND_NAMES[KINDS] = {"JEDI", "SOLDIER", "SCOUT", "SCOUNDREL", "NOBLE", "TECH"};
-static u8 left[KINDS], general, bonus[KINDS], feats, powers;
+static u8 left[MOST_KINDS], general, bonus[MOST_KINDS], feats, powers;
 static void count_points(void)
 {
+    static Owned o;
     Points p = points_of(&info);
-    Owned o;
-    owned_by(&o, &info, 0);
+    owned_by(&o, &p, &info, 0);
     general = (u8)general_left(&p, &o);
-    for (int k = 0; k < KINDS; k++) left[k] = p.slots[k] ? (u8)class_left(&p, &o, k) : 0;
-    FeatsLeft q = feats_left(&info);
-    feats = q.any;
-    memcpy(bonus, q.bonus, KINDS);
+    for (int k = 0; k < MOST_KINDS; k++) left[k] = k < info.kinds ? (u8)class_left(&p, &o, k) : 0;
+    p = feats_of(&info);
+    owned_by(&o, &p, &info, 1);
+    feats = (u8)general_left(&p, &o);
+    for (int k = 0; k < MOST_KINDS; k++) bonus[k] = k < info.kinds ? (u8)class_left(&p, &o, k) : 0;
     powers = (u8)powers_left(&info);
 }
 // Whether the points can pay for something of these classes. A talent or a
@@ -101,30 +104,61 @@ static int pays(int f)
 {
     if (is_power(f)) return powers > 0;
     if (is_feat(f) && feats) return 1;
-    int mask = mask_of(f);
-    if (is_talent(f)) { if (general && mask & info.classes) return 1; }
-    for (int k = 0; k < KINDS; k++) if (mask >> k & 1 && (is_feat(f) ? bonus : left)[k]) return 1;
+    int mask = mask_of(&info, f);
+    if (is_talent(f) && general && mask) return 1;
+    for (int k = 0; k < info.kinds; k++) if (mask >> k & 1 && (is_feat(f) ? bonus : left)[k]) return 1;
     return 0;
 }
+static int place_of_kind(int kind) { for (int i = 0; i < info.kinds; i++) if (info.kind[i] == kind) return i; return -1; }
 static void add_points(const char *name, int n) { if (line_end) add("   "); add(name); add(" "); add_number(n); }
-static int tree_open(int t) { return t != 255 && (t >= FIRST_GROUP || TREE_CLASSES[t] & info.classes); }
 static int open_to(int f) { return may_learn(&info, f) && pays(f); }
-static int page(void) { return MODE_AT[mode] + tab; }
-static int tree_now(void) { return TAB_TREES[page()][tree]; }
+
+// The trees of the page that is open. The talents have a page for each class of the character. The page
+// after a new level has the trees of that class, the feats on its list, all other feats and the powers.
+enum { L_TALENTS, L_BONUS, L_BONUS2, L_MELEE, L_RANGED, L_DEFENSE, L_TRAINING, L_POWERS };
+static const char *const LEVEL_TABS[MOST_TABS] = {"TALENTS", "BONUS I", "BONUS II", "MELEE", "RANGED", "DEFENSE", "TRAINING", "POWERS"};
+static u8 trees[MOST_TREES];
+static int tree_count;
+static int only_bonus(void) { return mode == LEVEL && (tab == L_BONUS || tab == L_BONUS2); }
+static int on_list(int f) { return info.last_kind < BASE_KINDS && NEEDS[f].bonus >> info.last_kind & 1 && NEEDS[f].level < 200; }
+static void add_trees(int page)
+{
+    for (int i = 0; i < MOST_TREES && TAB_TREES[page][i] != 255; i++) {
+        int t = TAB_TREES[page][i], wanted = !only_bonus();
+        for (int f = 0; f < ENTRIES && !wanted; f++) if (NEEDS[f].tree == t && on_list(f)) wanted = 1;
+        if (wanted && tree_count < MOST_TREES) trees[tree_count++] = (u8)t;
+    }
+}
+static void find_trees(void)
+{
+    tree_count = 0;
+    if (mode == TALENTS || (mode == LEVEL && tab == L_TALENTS)) {
+        int kind = mode == LEVEL ? info.last_kind : tab < info.kinds ? info.kind[tab] : NO_KIND;
+        // First the trees of the class itself, and then those that everybody has who feels the Force.
+        for (int force = 0; force < 2; force++)
+            for (int t = 0; t < FIRST_GROUP && kind < ALL_KINDS; t++) if ((TREE_FORCE[t] != 0) == force && tree_of(&info, kind, t) && tree_count < MOST_TREES) trees[tree_count++] = (u8)t;
+    } else if (mode != LEVEL) add_trees(MODE_AT[mode] + tab);
+    else {
+        static const u8 FROM[MOST_TABS + 1] = {0, 0, 2, 0, 1, 2, 4, 7, 7}, TO[MOST_TABS] = {0, 2, 7, 1, 2, 4, 7, 7};
+        for (int i = FROM[tab]; i < TO[tab]; i++) add_trees(MODE_AT[FEATS_MENU] + i);
+    }
+    if (tree >= tree_count) tree = 0;
+}
 
 // The talent in a place of the list, or -1.
 static int talent_at(int slot)
 {
     // The words about a power are long, so the powers stand in three lines and not four.
     if (mode == POWERS) { if ((slot & 3) == 3) return -1; slot = (slot >> 2) * 3 + (slot & 3); }
-    for (int f = 0; f < ENTRIES; f++) if (NEEDS[f].tree == tree_now() && !slot--) return f;
+    if (!tree_count) return -1;
+    for (int f = 0; f < ENTRIES; f++) if (NEEDS[f].tree == trees[tree] && (!only_bonus() || on_list(f)) && !slot--) return f;
     return -1;
 }
 
-enum { GOLD, GREEN, WHITE, GRAY, DIM };
+enum { GOLD, GREEN, WHITE, GRAY, DIM, RED };
 static void paint(int n, int color)
 {
-    static const float RGB[5][3] = {{1.0f, 0.82f, 0.29f}, {0.2f, 0.85f, 0.7f}, {1.0f, 1.0f, 1.0f}, {0.35f, 0.4f, 0.4f}, {0.45f, 0.3f, 0.3f}};
+    static const float RGB[6][3] = {{1.0f, 0.82f, 0.29f}, {0.2f, 0.85f, 0.7f}, {1.0f, 1.0f, 1.0f}, {0.35f, 0.4f, 0.4f}, {0.45f, 0.3f, 0.3f}, {1.0f, 0.5f, 0.4f}};
     bus_set_color(key_text, n, RGB[color][0], RGB[color][1], RGB[color][2]);
 }
 
@@ -140,34 +174,49 @@ static const char *icon_of(int f) { return f >= FEATS ? GAME[f - FEATS].icon : W
 
 static void draw_menu(void)
 {
+    find_trees();
+    int at = place_of_kind(info.last_kind), low = mode != POWERS && tree_count > 8;
     line_end = 0;
     if (mode == TALENTS) {
-        for (int k = 0; k < KINDS; k++) if (TAB_CLASS[tab] >> k & 1) add_points(KIND_NAMES[k], left[k]);
+        if (tab < info.kinds) add(KIND_NAMES[info.kind[tab]]), add_points("TALENTS TO CHOOSE", left[tab]);
         if (general) add_points("OTHER", general);
     } else if (mode == FEATS_MENU) {
         add_points("ANY FEAT", feats);
-        for (int k = 0; k < KINDS; k++) if (info.bonus[k]) add_points(KIND_NAMES[k], bonus[k]);
+        for (int k = 0; k < info.kinds; k++) if (info.bonus[k]) add_points(KIND_SHORT[info.kind[k]], bonus[k]);
+    } else if (mode == LEVEL) {
+        if (info.last_kind < ALL_KINDS) add(KIND_SHORT[info.last_kind]), add(" "), add_number(level_of(&info, info.last_kind)), add(":");
+        add_points("TALENT", at >= 0 ? left[at] : 0);
+        if (general) add_points("OTHER", general);
+        add_points("BONUS", at >= 0 ? bonus[at] : 0);
+        add_points("FEAT", feats);
+        if (powers) add_points("POWER", powers);
     } else add_points("POWERS TO CHOOSE", powers);
     bus_set_str(KEY("points"), line, min(line_end, 126));
-    bus_set_bool(KEY("m_low"), mode == TALENTS);
-    bus_set_bool(KEY("m_mid"), mode == FEATS_MENU);
+    bus_set_bool(KEY("m_low"), low);
+    bus_set_bool(KEY("m_mid"), mode != POWERS && !low);
     bus_set_bool(KEY("m_top"), mode == POWERS);
     for (int i = 0; i < MOST_TABS; i++) {
-        int t = MODE_AT[mode] + i, on = t < MODE_AT[mode + 1], n = key_of('b', i, "");
-        say(key_text, n, on ? TAB_NAMES[t] : "");
-        paint(key_of('c', i, ""), !on ? GRAY : i == tab ? GOLD : mode != TALENTS || TAB_CLASS[i] & info.classes ? GREEN : GRAY);
+        const char *name = "";
+        if (mode == TALENTS) { if (i < info.kinds) name = KIND_SHORT[info.kind[i]]; }
+        else if (mode == LEVEL) name = LEVEL_TABS[i];
+        else if (MODE_AT[mode] + i < MODE_AT[mode + 1]) name = TAB_NAMES[MODE_AT[mode] + i];
+        int n = key_of('b', i, "");
+        say(key_text, n, name);
+        n = key_of('b', i, "_on"), bus_set_bool(key_text, n, *name != 0);
+        int empty = mode == LEVEL && ((i == L_POWERS && !powers) || ((i == L_BONUS || i == L_BONUS2) && info.last_kind >= BASE_KINDS));
+        paint(key_of('c', i, ""), i == tab ? GOLD : empty ? GRAY : GREEN);
     }
     for (int i = 0; i < MOST_TREES; i++) {
-        int t = TAB_TREES[page()][i], n = key_of('t', i, "_on");
-        bus_set_bool(key_text, n, t != 255);
-        if (t == 255) continue;
-        n = key_of('t', i, ""), say(key_text, n, TREE_NAMES[t]);
-        paint(key_of('t', i, "_c"), i == tree ? GOLD : tree_open(t) ? GREEN : GRAY);
+        int n = key_of('t', i, "_on");
+        bus_set_bool(key_text, n, i < tree_count);
+        if (i >= tree_count) continue;
+        n = key_of('t', i, ""), say(key_text, n, TREE_NAMES[trees[i]]);
+        paint(key_of('t', i, "_c"), i == tree ? GOLD : GREEN);
     }
     for (int i = 0; i < SLOTS; i++) {
         int f = talent_at(i), n = key_of('s', i, "_on");
-        bus_set_bool(key_text, n, f >= 0 && mode == TALENTS);
-        n = key_of('s', i, "_up"), bus_set_bool(key_text, n, f >= 0 && mode != TALENTS);
+        bus_set_bool(key_text, n, f >= 0 && low);
+        n = key_of('s', i, "_up"), bus_set_bool(key_text, n, f >= 0 && !low);
         if (f < 0) continue;
         say_name('s', i, f);
         n = key_of('s', i, "_i"), bus_set_icon(key_text, n, icon_of(f), length(icon_of(f)));
@@ -183,20 +232,23 @@ static void draw_menu(void)
             int mask = NEEDS[chosen].bonus, more = 0;
             if (w) add("  -  ");
             add(mask ? "BONUS FEAT: " : "GENERAL FEAT");
-            for (int k = 0; k < KINDS; k++) if (mask >> k & 1) { if (more++) add(", "); add(KIND_NAMES[k]); }
+            for (int k = 0; k < BASE_KINDS; k++) if (mask >> k & 1) { if (more++) add(", "); add(KIND_SHORT[k]); }
         }
         if (is_power(chosen)) add(w ? "  -  FORCE POWER" : "FORCE POWER");
         if (is_talent(chosen) && NEEDS[chosen].act != 255) add("  -  ABILITY");
         if (knows(chosen)) add("  -  LEARNED");
     }
     bus_set_str(KEY("name"), line, min(line_end, 126));
-    static const char *const START[3] = {"Choose a talent to read about it. A point of a class only buys talents of that class.",
+    static const char *const START[3] = {"Choose a talent to read about it. A point of a class only buys talents from the trees of that class.",
         "A bonus feat of a class has to be on the list of that class. Any other feat takes a point for any feat.",
         "The feat Force Training gives Force powers to choose. Anybody but a droid can learn it, after Force Sensitive."};
+    const char *start = mode == LEVEL ? tab == L_TALENTS ? START[0] : START[1] : START[mode];
+    if (only_bonus() && info.last_kind >= BASE_KINDS) start = "A prestige class gives no bonus feats. It gives talents and its class features.";
+    if (mode == TALENTS && !info.kinds) start = "You have no class with talents yet.";
     bus_set_i64(KEY("about"), g ? g->about : 0);
     for (int i = 0; i < 5; i++) {
         int m = key_of('d', i, "");
-        say(key_text, m, w ? w->line[i] : g ? i == 4 ? g->needs : "" : i ? "" : mode != TALENTS || TAB_CLASS[tab] & info.classes ? START[mode] : "You have no levels in this class, so you cannot learn its talents.");
+        say(key_text, m, w ? w->line[i] : g ? i == 4 ? g->needs : "" : i ? "" : start);
     }
     if (chosen >= 0 && knows(chosen)) { int m = key_of('d', 4, ""); say(key_text, m, ""); }
     // Why not: the points come last, because everything else has its own line already.
@@ -208,12 +260,62 @@ static void draw_menu(void)
         else {
             add(is_feat(chosen) ? "Needs a point: ANY FEAT" : "Needs a talent point: ");
             if (is_feat(chosen)) more = 1;
-            for (int k = 0; k < KINDS; k++) if (mask_of(chosen) >> k & 1) { if (more++) add(" or "); add(KIND_NAMES[k]); }
+            int mask = mask_of(&info, chosen);
+            for (int k = 0; k < info.kinds; k++) if (mask >> k & 1) { if (more++) add(" or "); add(KIND_SHORT[info.kind[k]]); }
         }
         int m = key_of('d', 4, "");
         bus_set_str(key_text, m, line, min(line_end, 126));
     }
     bus_set_bool(KEY("can"), chosen >= 0 && open_to(chosen));
+}
+
+#include "fight.h"
+
+// ---------------------------------------------------------------- The class of the next level
+static void draw_pick(void)
+{
+    line_end = 0;
+    int who = info.party[info.chosen & 3];
+    add("LEVEL "), add_number(info.level + 1), add(": ");
+    add(who >= 3 && who - 3 < MOST_NAMES ? NAMES[who - 3] : who == 1 ? "YOUR CLASS" : "COMPANION");
+    bus_set_str(KEY("p_title"), line, line_end);
+    for (int i = 0; i < OPTIONS; i++) {
+        int kind = OPTION[i].kind;
+        paint(key_of('o', i, ""), i == option ? GOLD : may_take(&info, i) != TAKE_OK ? DIM : i == info.last || (kind >= BASE_KINDS && level_of(&info, kind)) ? WHITE : GREEN);
+    }
+    const Pick *p = &PICKS[option];
+    int kind = OPTION[option].kind, levels = level_of(&info, kind), can = may_take(&info, option);
+    line_end = 0;
+    add(KIND_NAMES[kind]);
+    if (kind == KIND_JEDI) line_end = 0, add(p->name);
+    if (levels) add("  -  YOU HAVE "), add_number(levels), add(levels == 1 ? " LEVEL" : " LEVELS");
+    if (option == info.last) add("  -  YOUR CLASS NOW");
+    bus_set_str(KEY("p_name"), line, line_end);
+    for (int i = 0; i < PICK_LINES; i++) {
+        int n = key_of('k', i, "");
+        const char *s = p->line[i];
+        if (i == PICK_NEEDS && can == TAKE_FULL) s = "You have come back to this class too often. Go on with it when it is your last class, or start over.";
+        if (i == PICK_NEEDS + 1 && can == TAKE_FULL) s = "";
+        say(key_text, n, s);
+    }
+    bus_set_color(KEY("p_need"), can == TAKE_OK ? 0.2f : 1.0f, can == TAKE_OK ? 0.85f : 0.45f, can == TAKE_OK ? 0.7f : 0.2f);
+    bus_set_bool(KEY("p_can"), can == TAKE_OK);
+    bus_set_str(KEY("p_back"), KEY("TAKE THIS CLASS"));
+    line_end = 0;
+    if (info.last < OPTIONS) add("GO ON AS "), add(PICKS[info.last].name);
+    else add("GO ON AS BEFORE");
+    bus_set_str(KEY("p_keep"), line, line_end);
+}
+static void show_pick(int on)
+{
+    if (on == picking) return;
+    picking = on;
+    if (on) return;
+    for (int i = 0; i < OPTIONS; i++) { int n = key_of('o', i, ""); bus_remove(key_text, n); }
+    for (int i = 0; i < PICK_LINES; i++) { int n = key_of('k', i, ""); bus_remove(key_text, n); }
+    bus_set_bool(KEY("p_can"), 1);
+    bus_set_str(KEY("p_back"), KEY("Back"));
+    if (!open && !stats_open) for (int i = 0; i < 3; i++) { int n = key_of('w', i, "_on"); bus_set_bool(key_text, n, 0); }
 }
 
 // ---------------------------------------------------------------- The page of numbers
@@ -248,10 +350,10 @@ static void draw_stats(void)
     if (x->wind) add("Ready in "), add_time(x->wind); else add("Ready");
     add("   (heals "), add_number(x->heal), add(")"), put_line(10);
     add_number(x->talents), add("   (feats "), add_number(x->feats), add(", Force powers "), add_number(x->powers), add(")"), put_line(11);
-    for (int k = 0; k < KINDS; k++) if (info.slots[k]) add_points(KIND_NAMES[k], left[k]);
+    for (int k = 0; k < info.kinds; k++) add_points(KIND_SHORT[info.kind[k]], left[k]);
     if (general || !line_end) add_points("OTHER", general);
     int n_feats = feats;
-    for (int k = 0; k < KINDS; k++) n_feats += bonus[k];
+    for (int k = 0; k < info.kinds; k++) n_feats += bonus[k];
     if (n_feats) add_points("FEATS", n_feats);
     if (powers) add_points("POWERS", powers);
     put_line(12);
@@ -280,7 +382,7 @@ static void show_stats(int on)
 {
     stats_open = on;
     bus_set_bool(KEY("stats"), on);
-    bus_set_bool(KEY("any"), on || open);
+    bus_set_bool(KEY("any"), on || open || fight_open);
     if (on) return;
     if (!open) for (int i = 0; i < 3; i++) { int n = key_of('w', i, "_on"); bus_set_bool(key_text, n, 0); }
     bus_set_bool(KEY("quiet"), 0);
@@ -441,7 +543,7 @@ static void draw_party(void)
 {
     for (int i = 0; i < 3; i++) {
         int who = info.party[i], n = key_of('w', i, "_on");
-        bus_set_bool(key_text, n, (open || stats_open) && who);
+        bus_set_bool(key_text, n, (open || stats_open || picking) && who);
         n = key_of('w', i, ""), say(key_text, n, who == 1 ? "YOU" : who >= 3 && who - 3 < MOST_NAMES ? NAMES[who - 3] : "COMPANION");
         paint(key_of('w', i, "_c"), i == info.chosen ? GOLD : GREEN);
     }
@@ -452,10 +554,11 @@ static void show_menu(int on)
     open = on;
     if (!on && !stats_open) for (int i = 0; i < 3; i++) { int n = key_of('w', i, "_on"); bus_set_bool(key_text, n, 0); }
     bus_set_bool(KEY("open"), on);
-    bus_set_bool(KEY("any"), on || stats_open);
+    bus_set_bool(KEY("any"), on || stats_open || fight_open);
     if (on) return;
     // A mod can keep 256 values, and the two pages together would need more.
     bus_set_bool(KEY("can"), 0);
+    for (int i = 0; i < MOST_TABS; i++) { int n = key_of('b', i, "_on"); bus_remove(key_text, n); n = key_of('b', i, ""), bus_remove(key_text, n); n = key_of('c', i, ""), bus_remove(key_text, n); }
     bus_set_bool(KEY("m_low"), 0), bus_set_bool(KEY("m_mid"), 0), bus_set_bool(KEY("m_top"), 0);
     static const char *const ENDS[6] = {"_on", "", "_c", "_i", "_r", "_up"};
     for (int k = 0; k < 6; k++) {
@@ -466,29 +569,73 @@ static void show_menu(int on)
 
 static void run_menu(const Frame *f)
 {
-    static u8 told[2560] __attribute__((aligned(8)));
+    static u8 told[6144] __attribute__((aligned(8)));
     int count = read_notices_batch(0, told, sizeof told);
     const u8 *at = told;
     for (int i = 0; i < count && at + sizeof(NoticeHeader) <= told + sizeof told; i++) {
         const NoticeHeader *h = (const NoticeHeader *)at;
+        if (h->tag == 6 && h->len == sizeof(Hit)) hear_hit((const Hit *)(at + sizeof *h), f->view_ms);
+        if (h->tag == 7 && h->len <= sizeof(Rolls)) {
+            const Rolls *x = (const Rolls *)(at + sizeof *h);
+            for (u32 k = 0; k < x->count && k < MOST_ROLLS && 4 + (k + 1) * sizeof(Roll) <= h->len; k++) { const Roll *y = &x->roll[k]; hear_roll(y->by, y->target, y->feat + 1, y->will, y->d20, y->bonus, y->against, y->outcome, y->dice, f->view_ms); }
+        }
+        if (h->tag == 8 && h->len <= sizeof(Fighter)) {
+            static Fighter x;
+            memset(&x, 0, sizeof x), memcpy(&x, at + sizeof *h, h->len);
+            hear_fighter(&x, f->view_ms);
+        }
+        if (h->tag == 9 && h->len == sizeof(Called)) hear_name((const Called *)(at + sizeof *h));
         if (h->tag == 1 && h->len == sizeof info) {
             memcpy(&info, at + sizeof *h, sizeof info);
             count_points();
             int b = info.button;
             if (b == B_OPEN || b == B_FEATS || b == B_POWERS) {
-                int now = b == B_OPEN ? TALENTS : b == B_FEATS ? FEATS_MENU : POWERS;
-                if (now != mode) mode = now, tab = 0, tree = 0;
-                chosen = -1;
-                if (mode == TALENTS && !(TAB_CLASS[tab] & info.classes)) for (tab = 0, tree = 0; tab < MOST_TABS - 1 && !(TAB_CLASS[tab] & info.classes); tab++) {}
+                mode = b == B_OPEN ? TALENTS : b == B_FEATS ? FEATS_MENU : POWERS;
+                tab = 0, tree = 0, chosen = -1;
+                // First the class of the last level.
+                if (mode == TALENTS && place_of_kind(info.last_kind) > 0) tab = place_of_kind(info.last_kind);
                 show_menu(1);
             }
-            if (b >= B_WHO && b < B_WHO + 3 && mode == TALENTS && !(TAB_CLASS[tab] & info.classes)) for (tab = 0, tree = 0, chosen = -1; tab < MOST_TABS - 1 && !(TAB_CLASS[tab] & info.classes); tab++) {}
+            if (b >= B_WHO && b < B_WHO + 3) {
+                if (mode == TALENTS && tab >= info.kinds) tab = 0;
+                chosen = -1, option = info.last < OPTIONS ? info.last : 0;
+            }
+            // The level-up screen of the game opens, and first the player chooses a class.
+            if (b == B_LEVEL) {
+                show_pick(1);
+                option = info.last < OPTIONS ? info.last : 0, watch = 0;
+                bus_set_bool(KEY("chosen"), 0);
+            }
+            if (b >= B_CLASS && b < B_CLASS + OPTIONS) option = b - B_CLASS;
+            if (picking && b == B_TAKE && may_take(&info, option) == TAKE_OK) {
+                u16 which = (u16)option;
+                send_mod_input(0, KEY("pick"), &which, 2);
+            }
+            // The same class as before: the screen that is open already knows it.
+            if (b == B_KEEP && picking) show_pick(0), watch = 1, watch_level = info.level, bus_set_bool(KEY("chosen"), 1);
+            if (b == B_PICK && picking) {
+                show_pick(0);
+                watch = 1, watch_level = info.level, soon = 90;  // the screen for the level has to open
+                bus_set_bool(KEY("chosen"), 1);
+            }
+            // The level has come. Now there are talents and feats to choose.
+            if (watch && info.level > watch_level) {
+                watch = 0, mode = LEVEL, tab = 0, tree = 0, chosen = -1;
+                bus_set_bool(KEY("chosen"), 0);
+                show_menu(1);
+            }
             if (b == B_STATS) show_stats(1);
             if (stats_open) draw_stats();
             draw_party();
-            if (b == B_CLOSE) show_menu(0), show_stats(0);
-            if (b >= B_TAB && b < B_TAB + MODE_AT[mode + 1] - MODE_AT[mode]) tab = b - B_TAB, tree = 0, chosen = -1;
-            if (b >= B_TREE && b < B_TREE + MOST_TREES && TAB_TREES[page()][b - B_TREE] != 255) tree = b - B_TREE, chosen = -1;
+            if (b == B_CLOSE) show_menu(0), show_stats(0), show_fight(0);
+            press_fight(b);
+            if (open && b >= B_TAB && b < B_TAB + MOST_TABS) {
+                int to = b - B_TAB, most = mode == TALENTS ? info.kinds : mode == LEVEL ? MOST_TABS : MODE_AT[mode + 1] - MODE_AT[mode];
+                if (to < most) tab = to, tree = 0, chosen = -1;
+                if (mode == LEVEL && tab == L_POWERS) mode = POWERS, tab = 0;
+            }
+            find_trees();
+            if (b >= B_TREE && b < B_TREE + tree_count) tree = b - B_TREE, chosen = -1;
             if (b >= B_SLOT && b < B_SLOT + SLOTS) chosen = talent_at(b - B_SLOT);
             if (b == B_LEARN && chosen >= 0 && open_to(chosen)) {
                 u16 which = (u16)chosen;
@@ -501,19 +648,42 @@ static void run_menu(const Frame *f)
             Flashes x;
             memset(&x, 0, sizeof x);
             memcpy(&x, at + sizeof *h, h->len);
-            for (u32 k = 0; k < x.count && k < MOST_FLASHES; k++) burn(&x.flash[k], f->view_ms);
+            for (u32 k = 0; k < x.count && k < MOST_FLASHES; k++) { burn(&x.flash[k], f->view_ms); if (x.flash[k].what == FLASH_USED) hear_used(x.flash[k].who, x.flash[k].feat, f->view_ms); }
         }
         if (h->tag == 5 && h->len == sizeof stats) memcpy(&stats, at + sizeof *h, sizeof stats);
         at += sizeof *h + ((h->len + 3) & ~3);
     }
     if (said_at && (f->view_ms < said_at || f->view_ms - said_at > 2500)) said_at = 0, bus_set_bool(KEY("said_on"), 0);
-    if (open && !(f->flags & UI_OPEN)) show_menu(0);
-    if (stats_open && !(f->flags & UI_OPEN)) show_stats(0);
+    // While a menu is open the game goes on by one step for each input. So the menu asks again until the
+    // level is there, and until everything that was chosen is learned.
+    // The clock stands still in that time, so this counts pictures.
+    int busy = watch || ((open || picking) && info.waiting);
+    if (!busy || !(f->flags & UI_OPEN)) polled = 0;
+    else if (polled++ % (soon > 0 ? 1 : 10) == 0) send_mod_input(0, KEY("ui_poll"), 0, 0);
+    if (soon) soon--;
+    // Between two screens there can be a moment with none, and that is not the end of a menu.
+    static u64 shut;
+    static int ui_was;
+    if (f->flags & UI_OPEN) ui_was = 1, shut = 0;
+    else if (ui_was && !shut) shut = f->view_ms;
+    else if (ui_was && (f->view_ms < shut || f->view_ms - shut >= 500)) {
+        send_mod_input(0, KEY("ui_home"), 0, 0);
+        show_pick(0), watch = 0, ui_was = 0, shut = 0;
+        bus_set_bool(KEY("chosen"), 0);
+        if (open) show_menu(0);
+        if (stats_open) show_stats(0);
+        show_fight(0);
+    }
+    // Only kjk's Classic combat keeps something about each fighter for its display.
+    if (read_component_batch(1, 0, rows, sizeof rows) > 0) classic = 1; else if (f->flags & IN_COMBAT) classic = 0;
+    watch_fight(f);
     draw_live(f);
     if (open) draw_menu();
+    if (picking) draw_pick();
+    if (fight_open) draw_fight();
 }
 
-EXPORT(kjk_view_init) void kjk_view_init(void) { pulsed = 0, beaten = 0, open = 0, stats_open = 0, mode = 0, live.count = 0, live_at = 0, glowed = 0, tab = 0, tree = 0, said_at = 0, chosen = -1; }
+EXPORT(kjk_view_init) void kjk_view_init(void) { pulsed = 0, beaten = 0, open = 0, stats_open = 0, mode = 0, live.count = 0, live_at = 0, glowed = 0, tab = 0, tree = 0, said_at = 0, chosen = -1, picking = 0, watch = 0, option = 0, polled = 0, soon = 0, fight_open = 0, fighting = 0, bodies = 0, blows = 0, heard = 0; }
 
 EXPORT(kjk_view_frame) void kjk_view_frame(void)
 {

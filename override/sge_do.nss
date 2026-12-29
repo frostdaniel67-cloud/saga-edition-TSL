@@ -3,6 +3,7 @@
 // The number of a companion in the list NAMES of src/kjk.h, or 0.
 int Known(string sTag)
 {
+    if (OBJECT_SELF == GetFirstPC()) return 21;  // the player's own character
     if (sTag == "Atton") return 1;
     if (sTag == "BaoDur") return 2;
     if (sTag == "Mand") return 3;
@@ -24,6 +25,22 @@ int Known(string sTag)
     if (sTag == "Mission") return 19;
     if (sTag == "Zaalbar") return 20;
     return 0;
+}
+
+// Tells the rules a name: eight pairs of letters from nFrom on, as numbers that run for a moment.
+void Spell(object oWho, string sName, int nFrom, int nBase)
+{
+    string sLetters = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'-.";
+    int n;
+    for (n = 0; n < 8; n++)
+    {
+        int nOne = FindSubString(sLetters, GetSubString(sName, nFrom + 2 * n, 1));
+        int nTwo = FindSubString(sLetters, GetSubString(sName, nFrom + 2 * n + 1, 1));
+        if (nOne < 0 || nFrom + 2 * n >= GetStringLength(sName)) nOne = 0;
+        if (nTwo < 0 || nFrom + 2 * n + 1 >= GetStringLength(sName)) nTwo = 0;
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectSkillIncrease(n, nBase + 1 + 70 * nOne + nTwo), oWho, 0.1);
+    }
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(1, DAMAGE_TYPE_UNIVERSAL), oWho);
 }
 
 void main()
@@ -86,4 +103,23 @@ void main()
         }
     }
     if (nWhat == 6) AdjustAlignment(OBJECT_SELF, ALIGNMENT_DARK_SIDE, nMuch);
+    if (nWhat == 11)
+    {
+        // The next level is in another class. The original game gives the party the experience for a
+        // level with a new class, and here everybody has to earn it.
+        // The screen for the level opens after that, because it asks for the class only when it opens.
+        int nXP = GetXP(GetFirstPC());
+        if (fTime > 0.5)
+        {
+            AddMultiClass(nMuch, OBJECT_SELF);
+            DelayCommand(0.1, SetXP(GetFirstPC(), nXP));
+        }
+        DelayCommand(0.1, ShowLevelUpGUI());
+    }
+    if (nWhat == 12)
+    {
+        string sName = GetName(oTarget);
+        Spell(oTarget, sName, 0, 5000);
+        if (GetStringLength(sName) > 16) DelayCommand(0.3, Spell(oTarget, sName, 16, 15000));
+    }
 }

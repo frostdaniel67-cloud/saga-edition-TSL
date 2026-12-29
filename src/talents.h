@@ -107,6 +107,9 @@ static const Passive PASSIVES[] = {
     {F_RISK_FOR_REWARD, C_ALWAYS, 0, -1, 0, 0, 2},
     {F_SNIPING_ASSASSIN, C_STILL, 0, 0, 0, 0, 4},
     {F_NOBLE_FENCING, C_MELEE, 0, 1, 1, 0, 0},
+    {F_MIND_OF_STONE, C_ALWAYS, 0, 0, 0, 2, 0},
+    {F_PROPHET, C_FIRST, 0, 4, 0, 0, 0},
+    {F_FEARLESS, C_ALWAYS, 0, 0, 0, 2, 0},
 };
 
 // Extra damage of attacks against somebody who is open, or down the condition track, a droid, or
@@ -127,6 +130,9 @@ static const Extra EXTRAS[] = {
     {F_DIRTY_FIGHTING, H_DOWN, 2},
     {F_ADVANTAGEOUS_OPENING, H_OPEN, 3},
     {F_MURDEROUS_ARTS_1, H_DOWN, 3},
+    {F_DEADLY_AIM, H_OPEN, 4},
+    {F_FIELD_ENGINEER, H_DROID, 5},
+    {F_DESTRUCTIVE, H_DROID, 3},
 };
 
 // What a talent gives once, when the character learns it: ranks in a skill (8 is all of them), or
@@ -187,7 +193,9 @@ static const Once ONCES[] = {
 // with half vitality or less. 3 and 4 are the same with the Force. Steps go up the condition track, or down when they are negative.
 enum { MV_NONE, MV_CRIT, MV_SPIN, MV_POWER, MV_FLIP, MV_KICK, MV_DOUBLE, MV_TRIPLE, MV_STORM, MV_LEAP, MV_SHOT, MV_SHOT2, MV_BURST, MV_THROW, MV_HAND, MV_HAND2, MV_DARK, MV_UP, MOVES };
 typedef struct { u16 feat; u8 kind, roll, special, saber; i8 steps, ac, attack, save, damage; u8 value, force, seconds, fight, alone; u16 wait; u8 move, blows, percent; } Act;  // `percent` in tens
-enum { ACTS = 166 };
+enum { ACTS = 178 };
+// The place of the power of each ability among the rows of this mod, after ROW_ACTS.
+static const u8 ACT_PLACE[ACTS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 223, 224, 225, 226, 222, 221, 220, 219, 218, 217, 213, 207};
 static const Act ACT[ACTS] = {
     {F_RESILIENCE, K_SELF, 0, S_NONE, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, MV_NONE, 0, 0},
     {F_ADEPT_NEGOTIATOR, K_ENEMY, 1, S_NONE, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, MV_NONE, 0, 0},
@@ -355,4 +363,16 @@ static const Act ACT[ACTS] = {
     {F_TRICK_STEP, K_ENEMY, 1, S_OPEN, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 12, MV_NONE, 0, 0},
     {F_DEMORALIZING_DEFENSE, K_ENEMY, 0, S_NONE, 0, 0, 0, -5, 0, 0, 0, 0, 6, 0, 0, 16, MV_NONE, 0, 0},
     {F_PERSONAL_AFFRONT, K_SELF, 0, S_NONE, 0, 0, 0, 3, 0, 3, 0, 0, 8, 0, 0, 24, MV_NONE, 0, 0},
+    {F_FAMILIAR_FOE, K_ENEMY, 0, S_NONE, 0, 0, 0, 0, 0, 0, 0, 0, 180, 0, 0, 12, MV_NONE, 0, 0},
+    {F_DELAY_DAMAGE, K_SELF, 0, S_SOAK, 0, 0, 0, 0, 0, 0, 15, 0, 6, 0, 0, 45, MV_NONE, 0, 0},
+    {F_SERENITY, K_SELF, 0, S_FORCE, 0, 2, 0, 0, 0, 0, 40, 0, 0, 0, 0, 45, MV_NONE, 0, 0},
+    {F_TEMPTATION, K_ENEMY, 3, S_STUN, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 20, MV_DARK, 0, 0},
+    {F_EXECUTIVE_LEADERSHIP, K_ALLY, 0, S_ATTACKS, 0, 0, 0, 3, 0, 3, 1, 0, 9, 0, 0, 25, MV_NONE, 0, 0},
+    {F_TARGETED_SUSPECT, K_ENEMY, 0, S_MARK, 0, 0, 0, 0, 0, 0, 2, 0, 60, 0, 0, 20, MV_NONE, 0, 0},
+    {F_UNFLINCHING, K_SELF, 0, S_NONE, 0, 2, 0, 2, 0, 0, 0, 0, 10, 0, 0, 25, MV_NONE, 0, 0},
+    {F_UNARMED_STUN, K_ENEMY, 0, S_STUN, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 20, MV_CRIT, 1, 10},
+    {F_VETERAN_PRIVATEER, K_SELF, 0, S_NONE, 0, 0, 0, 3, 0, 3, 0, 0, 10, 0, 0, 24, MV_NONE, 0, 0},
+    {F_MEDICAL_SECRET, K_ALLY, 0, S_HEAL, 0, 2, 0, 0, 0, 0, 30, 0, 0, 0, 1, 15, MV_NONE, 0, 0},
+    {F_MASTER_OF_MOVEMENT, K_SELF, 0, S_SPEED, 0, 0, 3, 0, 0, 0, 40, 0, 8, 0, 0, 22, MV_NONE, 0, 0},
+    {F_CREATE_COVER, K_PARTY, 0, S_NONE, 0, 0, 3, 0, 0, 0, 0, 0, 12, 0, 1, 25, MV_NONE, 0, 0},
 };

@@ -2,6 +2,7 @@
 // defenses, half the level as extra damage, the second wind, and the talents and feats.
 #include "kjk.h"
 #include "talents.h"
+#include "classes.h"
 #include "points.h"
 
 SIM(list_active_combatants) i32 list_active_combatants(Combatant *out, i32 most);
@@ -15,21 +16,14 @@ SIM(has_power) i32 has_power(u32 id, i32 row);
 SIM(rng_next_u32) i32 rng_next_u32(void);
 SIM(emit_sim_cmd) i32 emit_sim_cmd(const void *cmd, i32 len);
 
-enum { TAG_PULSE = 1, TAG_BEAT = 2, TAG_CLASS = 3, TAG_LEARN = 5, TAG_BUTTONS = 10, TAG_STATS = 13, TAG_WHO = 66 };
+enum { TAG_PULSE = 1, TAG_BEAT = 2, TAG_CLASS = 3, TAG_LEARN = 5, TAG_BUTTONS = 10, TAG_STATS = 13, TAG_WHO = 66, TAG_LEVEL = 90, TAG_NEXT = 91, TAG_POLL = 93, TAG_HOME = 94, TAG_PICK = 96, TAG_FIGHT = 98, TAG_NAME = 99, TAG_REPORT = 140 };
+enum { SOLDIER = 0, SCOUT = 1, SCOUNDREL = 2, WEAPON_MASTER = 11 };  // rows of classes.2da
 enum { SIDE_PARTY = 1, SIDE_HOSTILE = 2, SIDE_ALIVE = 8, SIDE_DOWNED = 16, SIDE_FIGHTS = 32, SIDE_PLAYER = 64 };
 enum { ROUND_SPELL = 65534, ROUND_MOD = 13, MOD_STUN = 2, MOD_KNOCKDOWN = 4, CAST_POWER = 3, CAST_AT = 1, CAST_FREE = 2, NOTICE = 17, SET_TARGET = 10, BLOW = 1, EXCHANGE = 2, LEAP = 7 };
 
 // ---------------------------------------------------------------- The numbers of the rules
 // The penalty of each step of the condition track to attacks, defenses and skills.
 static const u8 PENALTY[6] = {0, 1, 2, 5, 10, 10};
-// The bonus of each class to Reflex Defense and Fortitude Defense, by the rows of classes.2da:
-// soldier, scout, scoundrel, guardian, consular, sentinel, combat droid, expert droid, minion,
-// technician, bounty hunter, weapon master, Jedi master, watchman, marauder, Sith lord, assassin,
-// and the noble.
-static const u8 REFLEX[18] = {1, 2, 2, 1, 1, 1, 1, 1, 0, 1, 1, 2, 2, 2, 2, 2, 4, 1};
-static const u8 FORTITUDE[18] = {2, 1, 0, 1, 1, 1, 2, 0, 0, 0, 2, 2, 2, 2, 4, 2, 2, 0};
-enum { SOLDIER = 0, SCOUT = 1, SCOUNDREL = 2, MINION = 8, TECHNICIAN = 9, WEAPON_MASTER = 11, NOBLE = 17, CLASSES };
-
 // The rows of feat.2da, spells.2da and classes.2da that kjk gave the rows of this mod. They
 // follow the names in `rows` of mod.toml.
 static u16 row[ROWS];
@@ -45,22 +39,19 @@ EXPORT(init_post_load) void init_post_load(void)
     }
 }
 
-// The class of a row. Somebody who came back to a class has a row of its own for that. Those
-// rows follow the noble in the order of records/classes.rec.toml.
+// The class of a row (see classes.h). The rows of this mod follow each other.
 static int class_of(int k)
 {
 #ifdef K1
-    // KOTOR I has nine classes, and the technician is one of the new ones too.
-    static const u8 NEW[18] = {NOBLE, TECHNICIAN, SOLDIER, SCOUT, SCOUNDREL, NOBLE, TECHNICIAN, SOLDIER, SCOUT, SCOUNDREL, NOBLE, TECHNICIAN, 3, 4, 5, 3, 4, 5};
-    if (k < 9) return k;
-    int at = k - row[ROW_NOBLE];
-    return at >= 0 && at < 18 ? NEW[at] : CLASSES;
+    enum { GAMES = 9 };  // KOTOR I has nine classes
+#else
+    enum { GAMES = 17 };
 #endif
-    static const u8 AGAIN[17] = {NOBLE, SOLDIER, SCOUT, SCOUNDREL, NOBLE, TECHNICIAN, SOLDIER, SCOUT, SCOUNDREL, NOBLE, TECHNICIAN, 3, 4, 5, 3, 4, 5};
-    if (k < 17) return k;
+    if (k < GAMES) return k;
     int n = k - row[ROW_NOBLE];
-    return n >= 0 && n < 17 ? AGAIN[n] : CLASSES;
+    return n >= 0 && n < OWN_ROWS ? OWN_CLASS[n] : CLASSES;
 }
+static int old_row(int k) { return k < row[ROW_NOBLE] + OLD_ROWS; }  // a row from before version 1.0
 
 // Every set of changes ends at a moment with these last three digits (ms).
 enum { CHANGES_S = 5, MARK_MS = 777 };
@@ -97,18 +88,14 @@ static void put(u32 *set, int f) { set[f >> 5] |= 1u << (f & 31); }
 // What the party knows about itself: the talents of others that help or that frighten enemies.
 typedef struct {
     int damage, zeal, down, attack_of_others, damage_of_others, ac_of_others, cover;
-    u32 cover_by, team_by, fame_by;
+    u32 cover_by, team_by, fame_by, share_by, lead_by;
+    int share, network, standing;  // the features of officers and droid commanders, and how many others stand
     int fears;
     struct { float at[3]; int level, much; } fear[4];
 } Party;
 
 // ---------------------------------------------------------------- Who can learn what
-enum { IS_JEDI = 1, IS_SOLDIER = 2, IS_SCOUT = 4, IS_SCOUNDREL = 8, IS_NOBLE = 16, IS_TECHNICIAN = 32 };
-static int kind_of(int class)
-{
-    static const u8 KIND[CLASSES] = {IS_SOLDIER, IS_SCOUT, IS_SCOUNDREL, 1, 1, 1, IS_SOLDIER, IS_TECHNICIAN, 0, IS_TECHNICIAN, IS_SOLDIER, 1, 1, 1, 1, 1, 1, IS_NOBLE};
-    return class < CLASSES ? KIND[class] : 0;
-}
+static int kind_of(int class) { return class < CLASSES ? CLASS_KIND[class] : NO_KIND; }
 
 // The rows of this mod in feat.2da and spells.2da, counted from the first one. The rules and the
 // scripts of kjk use the same numbers in KOTOR II. In KOTOR I they do not: the numbers below `edge`
@@ -135,7 +122,7 @@ static int place_of(int power)  // the place of a power of this mod, or -1
     int m = moved(b), at = power >= b.first ? power - b.first : m && power >= b.edge ? power - b.edge + m : -1;
     return at < b.rows && (!m || power < b.first || at < m) ? at : -1;
 }
-enum { ACT_AT = ROW_ACTS - ROW_MENU, WAS_AT = FIRST_NEW, TALENTS_AT = FIRST_NEW + 5 };  // the places of the first ability, class and new talent
+enum { ACT_AT = ROW_ACTS - ROW_MENU, TALENTS_AT = FIRST_NEW + 5 };  // the places of the first ability and the first new talent
 
 // The row of something that a character can know, for the rules and for a script.
 static int row_of(int f)
@@ -159,83 +146,223 @@ static int script_of(int f)
     return n->row;
 }
 static int in_spells(int f) { return NEEDS[f].kept & 1; }
-
-// The classes and the talent points. A class gives a point at its first level and at every second
-// level after that, and it only buys talents of that class. The sheet
-// only shows the first three classes. The levels in all the others give points for any class of
-// the character, and a feat remembers which classes those are.
-static void talents_of(u32 id, const Sheet *sheet, const u32 *known, Info *out)
+static int act_rule(int act) { return rule_row(1, ACT_AT + ACT_PLACE[act]); }
+static int act_script(int act) { return script_row(1, ACT_AT + ACT_PLACE[act]); }
+static int act_at(int place)  // the ability with a place among the powers of this mod, or -1
 {
-    static const u8 WAS[5] = {IS_SOLDIER, IS_SCOUT, IS_SCOUNDREL, IS_NOBLE, IS_TECHNICIAN};
-    int rest = sheet->level;
-    memset(out, 0, sizeof *out);
-    for (int i = 0; i < 3; i++) {
-        int levels = sheet->levels[i], kind = levels ? kind_of(class_of(sheet->classes[i])) : 0;
-        rest -= levels;
-        out->classes |= (u8)kind;
-        for (int k = 0; k < KINDS; k++) if (kind >> k & 1) out->slots[k] = (u8)(out->slots[k] + (levels + 1) / 2);
-    }
-    int general = rest > 0 ? (rest + 1) / 2 : 0;
-    if (!out->classes) general = 0;
-    if (row[ROW_WAS] != 65535)
-        for (int i = 0; i < 5; i++) if (has_feat(id, rule_row(0, WAS_AT + i)) == 1) out->classes |= WAS[i];
-    for (int i = 0; i < KNOWN32; i++) out->has[i] = known[i];
-    out->general = (u8)min(general, 100), out->level = sheet->level, out->bab = (u8)min(sheet->bab, 255), out->droid = sheet->race == 5;
-    memcpy(out->score, sheet->abilities, 6);
+    if (place >= 0 && place < NUMBERS) return place < ACTS && ACT_PLACE[place] == place ? place : -1;
+    for (int i = ACTS - 1; i >= 0 && ACT_PLACE[i] >= NUMBERS; i--) if (ACT_PLACE[i] == place) return i;
+    return -1;
+}
 
-    // Feats: any feat at the first level of the character and at every third, and one from the list
-    // of the class at every second level of a class.
-    int feats = 1 + sheet->level / 3 + (rest > 0 ? rest / 2 : 0);
-    for (int i = 0; i < 3; i++) {
-        int class = sheet->levels[i] ? class_of(sheet->classes[i]) : CLASSES, kind = kind_of(class);
-        for (int k = 0; k < KINDS; k++) if (kind >> k & 1) out->bonus[k] = (u8)(out->bonus[k] + sheet->levels[i] / 2);
-        for (u32 g = 0; g < sizeof GIVEN / sizeof *GIVEN; g++)
-            if (GIVEN[g].class == class && GIVEN[g].level <= sheet->levels[i]) out->given[(GIVEN[g].feat - FIRST_FEAT) >> 5] |= 1u << ((GIVEN[g].feat - FIRST_FEAT) & 31);
+// ---------------------------------------------------------------- The career of a character
+// The classes in their order: up to three that the sheet shows, and then those of the list that the
+// party keeps together.
+enum { MOST_PATH = 24 };
+typedef struct { int count; u8 row[MOST_PATH], levels[MOST_PATH]; } Path;
+// How far a feature of a class has grown: 1 at the second level, and up to 5.
+#define RANK(kind) min(kinds[kind] / 2, 5)
+static int name_of(u32 id)
+{
+    Talents t;
+    return read_component(id, 1, &t, sizeof t) == sizeof t ? t.name : 0;
+}
+static int read_careers(u32 id, Careers *c)
+{
+    if (read_component(id, 2, c, sizeof *c) == sizeof *c) return 1;
+    memset(c, 0, sizeof *c);
+    return 0;
+}
+static void path_of(u32 id, const Sheet *sheet, int name, Path *p)
+{
+    Careers c;
+    int rest = sheet->level;
+    p->count = 0;
+    for (int i = 0; i < 3; i++) if (sheet->classes[i] != 255) p->row[p->count] = sheet->classes[i], p->levels[p->count++] = sheet->levels[i], rest -= sheet->levels[i];
+    if (sheet->classes[2] != 255 && name && read_careers(id, &c))
+        for (int i = 0; i < c.count && p->count < MOST_PATH; i++) if (c.held[i].who == name) p->row[p->count] = c.held[i].row, p->levels[p->count++] = c.held[i].levels, rest -= c.held[i].levels;
+    if (rest <= 0 || p->count >= MOST_PATH) return;
+    // A companion who came with levels of its own has them in its last class.
+    if (sheet->classes[2] == 255 && p->count) p->levels[p->count - 1] = (u8)(p->levels[p->count - 1] + rest);
+    else p->row[p->count] = 255, p->levels[p->count++] = (u8)rest;
+}
+static void level_kinds(const Path *p, u8 *levels)
+{
+    memset(levels, 0, ALL_KINDS);
+    for (int i = 0; i < p->count; i++) { int k = p->row[i] == 255 ? NO_KIND : kind_of(class_of(p->row[i])); if (k < ALL_KINDS) levels[k] = (u8)(levels[k] + p->levels[i]); }
+}
+// Writes the levels that a character got since the last time into the list. 1: the list has changed.
+static int fix_careers(Careers *c, u32 id, int name, const Sheet *sheet)
+{
+    int hidden = sheet->level - sheet->levels[0] - sheet->levels[1] - sheet->levels[2], last = -1, sum = 0;
+    for (int i = 0; i < c->count; i++) if (c->held[i].who == name) last = i, sum += c->held[i].levels;
+    if (sheet->classes[2] == 255 || hidden < sum) {
+        // Somebody who starts over has fewer levels, and the list starts over for him too.
+        if (last < 0) return 0;
+        int n = 0;
+        for (int i = 0; i < c->count; i++) if (c->held[i].who != name) c->held[n++] = c->held[i];
+        c->count = (u8)n;
+        if (sheet->classes[2] == 255 || !hidden) return 1;
+        last = -1, sum = 0;
     }
-    // Force powers: each Force Training gives one, and one more for each point of the Wisdom modifier.
-    int powers = 0;
+    if (hidden == sum) return 0;
+    // The story of the games can make somebody a Jedi, and nobody tells this mod. Each of the three
+    // classes has a feat that no other class gives.
+    static const u8 SIGN[3] = {101, 88, 98};
+    for (int k = 0; k < 3 && c->count < MOST_HELD; k++) {
+        if (has_feat(id, SIGN[k]) != 1) continue;
+        int held = 0;
+        for (int i = 0; i < 3; i++) held |= sheet->classes[i] != 255 && class_of(sheet->classes[i]) == 3 + k;
+        for (int i = 0; i < c->count; i++) held |= c->held[i].who == name && (c->held[i].row == 255 || class_of(c->held[i].row) == 3 + k);
+        if (held) continue;
+        Held h = {(u8)name, (u8)(3 + k), (u8)(hidden - sum)};
+        c->held[c->count++] = h;
+        return 1;
+    }
+    if (last >= 0) { c->held[last].levels = (u8)(c->held[last].levels + hidden - sum); return 1; }
+    if (c->count >= MOST_HELD) return 0;
+    Held h = {(u8)name, 255, (u8)(hidden - sum)};
+    c->held[c->count++] = h;
+    return 1;
+}
+static void keep_careers(const Careers *c, const Combatant *all, int count)
+{
+    for (int i = 0; i < count; i++) if (all[i].side & SIDE_PARTY) write_component(all[i].id, 2, c, sizeof *c);
+}
+// Everybody in the party has a copy of the list, and the newest one counts.
+static void share_careers(const Combatant *all, int count)
+{
+    Careers best, c;
+    int found = 0, missing = 0;
+    memset(&best, 0, sizeof best);
+    for (int i = 0; i < count; i++) {
+        if (!(all[i].side & SIDE_PARTY)) continue;
+        if (!read_careers(all[i].id, &c)) { missing = 1; continue; }
+        if (found && c.change != best.change) missing = 1;
+        if (!found || (i16)(c.change - best.change) > 0) best = c;
+        found = 1;
+    }
+    int changed = 0;
+    for (int i = 0; i < count; i++) {
+        Sheet sheet;
+        int name;
+        if (!(all[i].side & SIDE_PARTY) || !(name = name_of(all[i].id)) || read_combat_sheet(all[i].id, &sheet) < 0) continue;
+        changed |= fix_careers(&best, all[i].id, name, &sheet);
+    }
+    if (changed) best.change++;
+    if (changed || missing) keep_careers(&best, all, count);
+}
+// Whether a character has a row of classes.2da already. kjk gives nobody the same row twice.
+static int holds(const Path *p, int k) { for (int i = 0; i < p->count; i++) if (p->row[i] == k) return 1; return 0; }
+// The row for the next level in a class of the menu, or -1. It can be the one that the character has now.
+static int row_for(const Path *p, int option)
+{
+    const Option *o = &OPTION[option];
+    int last = p->count ? p->row[p->count - 1] : 255, unknown = holds(p, 255);
+    if (last != 255 && option_of(class_of(last)) == option) return last;
+#ifndef K1
+    if (o->row != 255 && !unknown && !holds(p, o->row)) return o->row;
+#else
+    if (o->row < 9 && !unknown && !holds(p, o->row)) return o->row;
+#endif
+    for (int i = 0; i < OPTION_ROWS && o->own[i]; i++) {
+        int k = row[ROW_NOBLE] + o->own[i] - 1;
+        // Nobody knows which of the older rows the levels from before version 1.0 are in.
+        if (!holds(p, k) && !(unknown && old_row(k))) return k;
+    }
+    return -1;
+}
+
+// The classes, their features and the points. A class gives a talent point at its first level and at
+// every second level after that. A base class also gives a bonus feat at every second level.
+static void talents_of(u32 id, const Sheet *sheet, u32 *known, Info *out)
+{
+    Path path;
+    u8 levels[ALL_KINDS];
+    path_of(id, sheet, name_of(id), &path);
+    level_kinds(&path, levels);
+    memset(out, 0, sizeof *out);
+    int unknown = 0, last = path.count ? path.row[path.count - 1] : 255;
+    // Everybody has the feats and talents of his classes, also those with no level yet.
+    for (int i = 0; i < path.count; i++) {
+        int class = path.row[i] == 255 ? CLASSES : class_of(path.row[i]), kind = kind_of(class), at = 0;
+        if (kind >= ALL_KINDS) { unknown += path.levels[i]; continue; }
+        if (!levels[kind]) continue;
+        while (at < out->kinds && out->kind[at] != kind) at++;
+        if (at == MOST_KINDS) { unknown += path.levels[i]; continue; }
+        if (at == out->kinds) out->kind[at] = (u8)kind, out->levels[at] = levels[kind], out->kinds++;
+        // What a row of the game gives by itself. The newer rows of this mod give nothing.
+        if (old_row(path.row[i]))
+            for (u32 g = 0; g < sizeof GIVEN / sizeof *GIVEN; g++)
+                if (GIVEN[g].class == class && GIVEN[g].level <= path.levels[i]) out->given[(GIVEN[g].feat - FIRST_FEAT) >> 5] |= 1u << ((GIVEN[g].feat - FIRST_FEAT) & 31);
+    }
+    for (int i = 0; i < out->kinds; i++) {
+        int k = out->kind[i], n = out->levels[i];
+        out->slots[i] = (u8)(k == KIND_CRIME_LORD ? n : (n + 1) / 2);  // Crime Lords learn a talent at every level
+        out->bonus[i] = (u8)(k < BASE_KINDS ? n / 2 : 0);
+    }
+    for (u32 g = 0; g < sizeof GRANTS / sizeof *GRANTS; g++) if (levels[GRANTS[g].kind] >= GRANTS[g].level) put(known, GRANTS[g].feature);
+    memcpy(out->has, known, sizeof out->has);
+    out->general = (u8)(out->kinds ? (unknown + 1) / 2 : 0), out->level = sheet->level, out->bab = (u8)min(sheet->bab, 255), out->droid = sheet->race == 5;
+    memcpy(out->score, sheet->abilities, 6);
+    out->good_evil = sheet->good_evil;
+    out->last = (u8)(last == 255 ? NOBODY : option_of(class_of(last))), out->last_kind = (u8)(last == 255 ? NO_KIND : kind_of(class_of(last)));
+
+    // Any feat at the first level of the character and at every third. Each Force Training gives one
+    // Force power, and one more for each point of the Wisdom modifier.
+    int feats = 1 + sheet->level / 3 + unknown / 2, powers = 0;
     for (int f = F_FT1; f <= F_FT6; f++) if (bit(known, f)) powers += 1 + max(sheet->mods[4], 0);
     // What the character had before this mod counted.
     if (row[ROW_ACTS] != 65535)
-        for (int i = 0; i < 11; i++)
-            if (has_power(id, rule_row(1, ACT_AT + NUMBERS + i)) == 1) { if (i < 5) feats += 1 << i; else powers += 1 << (i - 5); }
-    if (row[ROW_ACTS] != 65535) while (out->marks < 8 && has_power(id, rule_row(1, ACT_AT + NUMBERS + 12 + out->marks)) == 1) out->marks++;
+        for (int i = 0; i < 10; i++)
+            if (i != 4 && has_power(id, rule_row(1, ACT_AT + NUMBERS + i)) == 1) { if (i < 5) feats += 1 << i; else powers += 1 << (i - 5); }
     out->feats = (u8)min(feats, 200), out->powers = (u8)min(powers, 200);
+}
+// Which classes have no row left (the menu needs to know).
+static void find_full(u32 id, const Sheet *sheet, Info *out)
+{
+    Path path;
+    path_of(id, sheet, name_of(id), &path);
+    for (int i = 0; i < OPTIONS; i++) if (row_for(&path, i) < 0) out->full[i >> 5] |= 1u << (i & 31);
 }
 // The first time: feats and powers that the character already has beyond what its level gives cost
 // nothing. They are kept as the bits of two numbers.
 static void start_script(u32 who, u32 target, int power, float x, float y, float z);
-static int marks_with(const Info *who, int f)
-{
-    if (!is_feat(f) || !NEEDS[f].bonus || who->marks >= 8) return who->marks;
-    FeatsLeft left = feats_left(who);
-    return who->marks + !bonus_pays(&left, f);
-}
 static int count_first(u32 id, const Info *who)
 {
     if (row[ROW_ACTS] == 65535 || has_power(id, rule_row(1, ACT_AT + NUMBERS + 11)) != 0) return 0;
     Points p = feats_of(who);
     Owned o;
-    owned_by(&o, who, 1);
-    int used = general_used(&p, &o), all = 0, feats = min(max(used - p.general, 0), 31), powers = -who->powers;
-    for (int i = 0; i < o.kinds; i++) all += o.count[i];
-    int marks = min(max(listed(who) - (all - used), 0), 8);
+    owned_by(&o, &p, who, 1);
+    int feats = min(max(o.used - p.general, 0), 15), powers = -who->powers;
     for (int f = 0; f < ENTRIES; f++) if (is_power(f) && knows_of(who, f)) powers++;
-    powers = min(max(powers, 0), 63);
-    start_script(id, NO_ID, ROW_DO, 7 /* DO_COUNT */, (float)script_row(1, ACT_AT + NUMBERS), (float)(feats | powers << 5 | 1 << 11 | ((1 << marks) - 1) << 12));
+    powers = min(max(powers, 0), 31);
+    start_script(id, NO_ID, ROW_DO, 7 /* DO_COUNT */, (float)script_row(1, ACT_AT + NUMBERS), (float)(feats | powers << 5 | 1 << 11));
     return 1;
+}
+// The forms of the lightsaber that KOTOR II gives a Jedi at the levels 6 to 9 of its own Jedi classes.
+// The classes of this mod count here too.
+static int next_form(u32 id, const Info *who)
+{
+#ifndef K1
+    static const u16 FORMS[4] = {258, 259, 260, 265};
+    int n = 0;
+    for (int i = 0; i < who->kinds; i++) if (feels(who->kind[i]) && who->kind[i] != KIND_FORCE_ADEPT && who->kind[i] != KIND_FORCE_DISCIPLE) n += who->levels[i];
+    if (level_of(who, KIND_JEDI)) for (int i = 0; i < 4 && n >= 6 + i; i++) if (has_power(id, FORMS[i]) == 0) return FORMS[i];
+#endif
+    return 0;
 }
 
 static void known_feats(u32 id, u32 *into)
 {
     for (int i = 0; i < KNOWN32; i++) into[i] = 0;
     if (row[ROW_FEATS] == 65535 || row[ROW_LAST_FEAT] == 65535 || row[ROW_MENU] == 65535 || row[ROW_LAST_POWER] == 65535) return;
-    for (int f = 0; f < ENTRIES; f++) if ((in_spells(f) ? has_power(id, row_of(f)) : has_feat(id, row_of(f))) == 1) put(into, f);
+    for (int f = 0; f < ENTRIES; f++) if (!is_feature(f) && (in_spells(f) ? has_power(id, row_of(f)) : has_feat(id, row_of(f))) == 1) put(into, f);
 }
 
 // ---------------------------------------------------------------- Scripts
 // Starts a script of this mod: a power that costs nothing, at a place that carries numbers.
-enum { DO_SPEED = 1, DO_HIDE, DO_SKILLS, DO_SLOW, DO_HURT, DO_DARK, DO_COUNT, DO_HURT_ALL, DO_ROOT, DO_NAME };
+enum { DO_SPEED = 1, DO_HIDE, DO_SKILLS, DO_SLOW, DO_HURT, DO_DARK, DO_COUNT, DO_HURT_ALL, DO_ROOT, DO_NAME, DO_CLASS, DO_TELL };
 static void start_script(u32 who, u32 target, int power, float x, float y, float z)
 {
     CastPower p;
@@ -289,6 +416,9 @@ static int catch_wind(Saga *s, const Talents *t, const Actor *a, const Sheet *sh
 static u32 seat_of;
 static struct { Notice n; Flashes f; } flashes;
 static struct { Notice n; Live l; } live;
+static struct { Notice n; Rolls r; } rolls;
+static struct { Notice n; Fighter f; } noted;
+static u32 note_id = NO_ID;  // whom this pulse tells about
 static void send(Notice *n, int tag, int len)
 {
     n->kind = NOTICE, n->seat = (u8)seat_of, n->tag = (u16)tag, n->len = (u16)len;
@@ -302,6 +432,24 @@ static void flash(u32 who, u32 by, int feat, int what)
     Flash x = {who, by, (u16)feat, (u8)what, 0};
     flashes.f.flash[flashes.f.count++] = x;
 }
+// A roll of this mod, for the report of the fight.
+static void rolled(u32 by, u32 target, int feat, int will, int d20, int bonus, int against, int outcome, int damage, int dice)
+{
+    if (rolls.r.count >= MOST_ROLLS) return;
+    Roll x = {by, target, (u16)feat, (i16)bonus, (i16)against, (i16)damage, (u8)d20, (u8)will, (u8)outcome, (u8)min(dice, 255)};
+    rolls.r.roll[rolls.r.count++] = x;
+}
+// Remembers what changed the attack and the damage since the last call, for the same report.
+static struct { int on, attack, damage; } noting;
+static void note(int feat, int attack, int damage)
+{
+    int a = attack - noting.attack, d = damage - noting.damage;
+    noting.attack = attack, noting.damage = damage;
+    if ((!a && !d) || noted.f.count >= MOST_PARTS) return;
+    Part x = {(u16)feat, (i8)max(min(a, 100), -100), (i8)max(min(d, 100), -100)};
+    noted.f.part[noted.f.count++] = x;
+}
+#define NOTE(feat) do { if (noting.on) note(feat, attack, damage); } while (0)
 // The same in the middle of a hit, where nobody can be told. The next pulse does it.
 static void flare(Talents *t, int feat)
 {
@@ -385,6 +533,8 @@ static void say(u32 who, const Combatant *all, int count, int act, int what, int
 
 typedef struct { u32 id; const Act *act; int n, level, seconds, more, heals; } Use;
 
+static int fearless(const Talents *t) { return has(t, F_FEARLESS) || has(t, F_MIND_OF_STONE) || has(t, F_INDEPENDENT_SPIRIT); }
+
 // What an ability does to one character.
 static void give(const Use *u, u32 id, u32 now)
 {
@@ -407,7 +557,7 @@ static void give(const Use *u, u32 id, u32 now)
     u32 until = now + (u32)u->seconds * 1000;
     switch (k->special) {
     case S_OPEN: if (!has(&t, F_UNCANNY_DODGE_1)) t.open_until = until; break;
-    case S_STUN: t.stun_until = until; break;
+    case S_STUN: if (!fearless(&t)) t.stun_until = until; break;
     case S_HEAL: s.heal = (u16)min(s.heal + (k->value ? k->value + u->level : u->level / 2) * 10 + u->heals * 10, 60000); break;
     case S_FORCE: s.fp = (i16)min(s.fp + k->value * 10, 30000); break;
     case S_SPEED: start_script(id, NO_ID, ROW_DO, DO_SPEED, k->value, (float)u->seconds); break;
@@ -417,7 +567,7 @@ static void give(const Use *u, u32 id, u32 now)
     case S_FELL: t.bits |= TL_FELL; break;
     case S_SLOW: start_script(id, NO_ID, ROW_DO, DO_SLOW, k->value, (float)u->seconds); break;
     case S_ATTACKS: t.extra_until = until; break;
-    case S_MARK: t.mark = (u8)max(passed(now, t.mark_until) ? 0 : t.mark, k->value), t.mark_until = until; break;
+    case S_MARK: t.mark = (u8)max(passed(now, t.mark_until) ? 0 : t.mark, k->value + (k->feat == F_TARGETED_SUSPECT ? u->more : 0)), t.mark_until = until; break;
     case S_CALM: for (int i = 0; i < BUFFS; i++) if (t.buff[i].ac + t.buff[i].attack + t.buff[i].save + t.buff[i].damage < 0) t.buff_of[i] = 0; break;
     case S_DRAW: {
         struct { u16 kind, flags; u32 actor, target; } aim = {SET_TARGET, 0, id, u->id};
@@ -512,7 +662,7 @@ static u32 random(u32 sides) { return sides ? (u32)rng_next_u32() % sides : 0; }
 
 // One blow with the weapon in hand, by the rules of the game: a roll against the Defense, then the
 // dice of the weapon. kjk takes off what the target resists, and kjk_on_damage does the rest.
-static void strike(u32 by, u32 target, int percent, int second)
+static void strike(u32 by, u32 target, int feat, int percent, int second)
 {
     struct { u16 kind, flags; u32 attacker, target; i32 damage; i16 bonus, dc; u8 type, outcome, delivery, d20; u16 drain, pad; u32 r[3]; } b;
     Sheet me, his;
@@ -525,7 +675,9 @@ static void strike(u32 by, u32 target, int percent, int second)
     int lands = roll == 20 || (roll > 1 && roll + bonus >= his.defense), critical = lands && armed && roll > 20 - max(w->a[12], 1) && (int)random(20) + 1 + bonus >= his.defense;
     int damage = (ranged ? 0 : me.mods[0]) + (armed ? (i8)w->a[9] : me.damage_effects);
     int dice = armed ? w->a[5] : 1, die = armed ? w->a[6] : 4 + 2 * (me.level > 6);
-    for (int i = 0; i < dice && i < 12; i++) damage += (int)random(die) + 1;
+    int shown = 0;
+    for (int i = 0; i < dice && i < 12; i++) shown += (int)random(die) + 1;
+    damage += shown;
     if (critical) damage *= max(w->a[13], 2);
     b.kind = BLOW, b.flags = 1 | 2 | 4 | 8;  // like a weapon, against shields, a death that shows, and by the difficulty
     b.attacker = by, b.target = target;
@@ -538,6 +690,7 @@ static void strike(u32 by, u32 target, int percent, int second)
     if (critical) b.flags |= 16;
     if (w == &me.weapons[1]) b.flags |= 256;
     emit_sim_cmd(&b, sizeof b);
+    rolled(by, target, feat, 0, roll, bonus, his.defense, critical ? ROLL_CRITICAL : lands ? ROLL_HIT : ROLL_MISS, b.damage, shown);
 }
 
 static void play(u32 by, u32 target, int row_, int ms, int hit, int ranged)
@@ -660,14 +813,14 @@ static void beat(u32 id, u32 now, const Combatant *all, int count)
             // An ally who strikes because somebody told him to (land).
             int first = v.stage == 11, wield = sheet.weapons[0].flags & 1 ? sheet.weapons[0].wield : 8;
             if (first) play(id, v.target, clip_of(MV_CRIT, wield, 0), 800, 300, ranged), plan(&t, v.at + 400, v.target, v.act, 12, 0);
-            strike(id, v.target, 100, !first);
+            strike(id, v.target, k->feat, 100, !first);
         } else {
             int hit = v.stage - 10, blows = max(k->blows, 1);
             if (hit + 1 < blows && hit < 3) plan(&t, v.at + m->blow_at[hit + 1] - m->blow_at[hit], v.target, v.act, v.stage + 1, 0);
             write_component(id, 1, &t, sizeof t);
             Actor foe;
             int melee = strikes(k->move) && !ranged, there = v.target != NO_ID && v.target != id && read_actor_summary(v.target, &foe) >= 0 && foe.hp > 0 && (!melee || near(me.pos, foe.pos, 4.5f));
-            if (k->blows && there) strike(id, v.target, k->percent * 10, hit & 1);
+            if (k->blows && there) strike(id, v.target, k->feat, k->percent * 10, hit & 1);
             // What the ability does besides comes with the first blow.
             if (!hit && (there || (k->kind != K_ENEMY && !k->blows))) {
                 int worked = k->kind == K_SELF && k->blows ? 1 : land(v.act, id, v.target, now, all, count);
@@ -686,12 +839,19 @@ static int land(int n, u32 by, u32 target, u32 now, const Combatant *all, int co
     Actor me, foe;
     Sheet sheet;
     Talents t;
-    int side = 0, worked = 0;
+    int side = 0, worked = 0, swindle = 0;
     if (read_actor_summary(by, &me) < 0 || read_combat_sheet(by, &sheet) < 0 || read_component(by, 1, &t, sizeof t) != sizeof t) return 0;
     for (int i = 0; i < count; i++) if (all[i].id == by) side = all[i].side & SIDE_PARTY;
     Use u = {by, k, n, sheet.level, k->seconds, 0, sheet.level / 2 * has(&t, F_HEALING_BOOST)};
     if (k->feat == F_ADEPT_NEGOTIATOR) u.more = has(&t, F_MASTER_NEGOTIATOR);
     if (k->feat == F_SHIFT_DEFENSE_1) u.more = has(&t, F_SHIFT_DEFENSE_2) + 2 * has(&t, F_SHIFT_DEFENSE_3);
+    if (k->feat == F_TARGETED_SUSPECT || has(&t, F_SWINDLE)) {
+        Path path;
+        u8 kinds[ALL_KINDS];
+        path_of(by, &sheet, t.name, &path), level_kinds(&path, kinds);
+        if (k->feat == F_TARGETED_SUSPECT) u.more = RANK(KIND_ENFORCER);
+        swindle = RANK(KIND_CHARLATAN);
+    }
     int leads = NEEDS[k->feat].tree == NEEDS[F_BORN_LEADER].tree || NEEDS[k->feat].tree == NEEDS[F_INSPIRE_CONFIDENCE].tree;
     if (leads && has(&t, F_DISTANT_COMMAND)) u.seconds = min(u.seconds * 2, 240);
     if (k->kind == K_SELF) give(&u, by, now), worked = 1;
@@ -700,10 +860,11 @@ static int land(int n, u32 by, u32 target, u32 now, const Combatant *all, int co
         Talents its;
         if (target == by || target == NO_ID || read_actor_summary(target, &foe) < 0 || read_combat_sheet(target, &his) < 0) return 0;
         if (k->roll) {
-            int words = 5 + sheet.mods[5] + (has(&t, F_FORCE_PERSUASION) ? max(sheet.mods[4], 0) : 0) + 2 * has(&t, F_NOTORIOUS) + 2 * has(&t, F_FORCE_OF_PERSONALITY);
+            int words = 5 + sheet.mods[5] + (has(&t, F_FORCE_PERSUASION) ? max(sheet.mods[4], 0) : 0) + 2 * has(&t, F_NOTORIOUS) + 2 * has(&t, F_FORCE_OF_PERSONALITY) + swindle;
             if (k->roll > 2) words = 5 + max(sheet.mods[4], sheet.mods[5]) + 2 * has(&t, F_STRONG_IN_THE_FORCE);
             int roll = (int)random(20) + 1, will = 10 + his.saves[2] - his.level;
             int deaf = k->roll < 3 && read_component(target, 1, &its, sizeof its) == sizeof its && its.bits & TL_DROID;
+            rolled(by, target, k->feat, 1, roll, words, will, !deaf && roll + words >= will, 0, 0);
             if (deaf || roll + words < will) { say(by, all, count, n, SAY_FAILED, 0); flash(target, by, k->feat, FLASH_SAVED); return 2; }
         }
         if (k->special == S_DRAIN || k->special == S_THROW) {
@@ -722,6 +883,7 @@ static int land(int n, u32 by, u32 target, u32 now, const Combatant *all, int co
                 if (k->value) start_script(by, target, ROW_DO, DO_HURT, (float)hurt, 0);
             }
             give(&u, target, now);
+            if (k->feat == F_FAMILIAR_FOE && read_component(by, 1, &t, sizeof t) == sizeof t) t.foe = target, write_component(by, 1, &t, sizeof t);
         }
         worked = 1;
     }
@@ -737,7 +899,7 @@ static int land(int n, u32 by, u32 target, u32 now, const Combatant *all, int co
         int friend = (c->side & SIDE_PARTY) == side;
         if (k->kind == K_PARTY && friend && (side || c->id == by) && (k->feat != F_RALLY || half_max(&a))) give(&u, c->id, now), worked = 1;
         if (k->kind == K_ENEMIES && !friend && c->side & SIDE_FIGHTS && near(me.pos, a.pos, around)) give(&u, c->id, now), worked = 1;
-        if (k->kind == K_ALLY && friend && side && c->id != by) {
+        if (k->kind == K_ALLY && friend && side && (c->id != by || k->feat == F_MEDICAL_SECRET)) {
             int step = read_component(c->id, 0, &s, sizeof s) == sizeof s ? s.step : 0;
             int needs = k->steps || k->ac ? step * 100 + 100 - a.hp / max(a.max_hp / 100, 1) : 1000 - (int)min((int)apart(me.pos, a.pos), 900);
             if (needs > need) need = needs, best = c->id;
@@ -836,6 +998,33 @@ static void act_alone(const Combatant *c, u32 now, const Combatant *all, int cou
     }
 }
 
+// ---------------------------------------------------------------- Learning
+// The next thing that a character learns: what the player chose, or an ability or a form that belongs
+// to something it has. A script does it, and only one at a time. 0: there is nothing.
+static int learn_next(u32 id, Talents *t, const u32 *known, const Info *info)
+{
+    while (t->learns[0] && bit(known, t->learns[0] - 1)) {
+        for (int i = 0; i + 1 < QUEUE; i++) t->learns[i] = t->learns[i + 1];
+        t->learns[QUEUE - 1] = 0;
+    }
+    int learn = t->learns[0] ? t->learns[0] - 1 : -1;
+    if (row[ROW_ACTS] == 65535) return 0;
+    for (int f = 0; f < FEATS && learn < 0; f++) {
+        if (!known[f >> 5]) { f |= 31; continue; }
+        if (bit(known, f) && NEEDS[f].act != 255 && NEEDS[f].kept != 1 && has_power(id, act_rule(NEEDS[f].act)) == 0) learn = f;
+    }
+    if (learn >= 0) {
+        float once = 0, power = in_spells(learn) ? (float)script_of(learn) : NEEDS[learn].act != 255 ? (float)act_script(NEEDS[learn].act) : 0;
+        for (u32 i = 0; i < sizeof ONCES / sizeof *ONCES; i++) if (ONCES[i].feat == learn) once = ONCES[i].skill * 1000.0f + ONCES[i].amount;
+        start_script(id, NO_ID, ROW_LEARN, in_spells(learn) || is_feature(learn) ? 0 : (float)script_of(learn), power, once);
+        return 1;
+    }
+    int form = next_form(id, info);
+    if (!form && has_power(id, rule_row(1, ACT_AT + WIND)) == 0) form = script_row(1, ACT_AT + WIND);
+    if (form) start_script(id, NO_ID, ROW_LEARN, 0, (float)form, 0);
+    return form != 0;
+}
+
 // ---------------------------------------------------------------- One character
 // Brings one character up to date: the threshold, the defenses, the track and the wind.
 static void update(const Combatant *c, u32 now, u64 now64, const Options *o, const Party *party)
@@ -860,55 +1049,40 @@ static void update(const Combatant *c, u32 now, u64 now64, const Options *o, con
         u32 known[KNOWN32];
         for (int i = 0; i < KNOWN32; i++) known[i] = 0;
         // Only the party can have them. The enemies get theirs below.
-        if (ours) known_feats(c->id, known);
+        Info info;
+        if (ours) known_feats(c->id, known), talents_of(c->id, &sheet, known, &info);
         for (int i = 0; i < HAS32; i++) t.has[i] = known[i];
-        if (HAS32 * 32 > FEATS) t.has[HAS32 - 1] &= (1u << (FEATS & 31)) - 1;
+        t.has[HAS32 - 1] &= FEATS & 31 ? (1u << (FEATS & 31)) - 1 : ~0u;
         t.read_at = knew ? 0 : (u8)(c->id & 7);
         if (ours) {
-            // What the player chose comes one after the other. So does an ability that is not there
-            // yet, and the second wind, which everybody has.
-            while (t.learns[0] && bit(known, t.learns[0] - 1)) {
-                for (int i = 0; i + 1 < QUEUE; i++) t.learns[i] = t.learns[i + 1];
-                t.learns[QUEUE - 1] = 0;
-            }
-            Info info;
-            talents_of(c->id, &sheet, known, &info);
-            int learn = t.learns[0] ? t.learns[0] - 1 : -1;
-            for (int f = 0; f < OLD_ALL && learn < 0; f++) if (bit(known, f) && NEEDS[f].act != 255 && has_power(c->id, rule_row(1, ACT_AT + NEEDS[f].act)) == 0) learn = f;
             if (!fights) {
-                if (count_first(c->id, &info)) t.read_at = 8;
-                else if (!t.name && t.asked_name < 5 && !(c->side & SIDE_PLAYER)) start_script(c->id, NO_ID, ROW_DO, DO_NAME, 0, 0), t.asked_name++;
-                else if (learn >= 0) {
-                    float once = 0, power = in_spells(learn) ? (float)script_of(learn) : NEEDS[learn].act != 255 ? (float)script_row(1, ACT_AT + NEEDS[learn].act) : 0;
-                    for (u32 i = 0; i < sizeof ONCES / sizeof *ONCES; i++) if (ONCES[i].feat == learn) once = ONCES[i].skill * 1000.0f + ONCES[i].amount;
-                    // A point for any feat pays for a feat that is on the list of some class.
-                    if (marks_with(&info, learn) > info.marks) power += 4096.0f * (float)script_row(1, ACT_AT + NUMBERS + 12 + info.marks);
-                    start_script(c->id, NO_ID, ROW_LEARN, in_spells(learn) ? 0 : (float)script_of(learn), power, once);
-                    t.read_at = 8;
-                } else if (row[ROW_ACTS] != 65535 && has_power(c->id, rule_row(1, ACT_AT + WIND)) == 0) start_script(c->id, NO_ID, ROW_LEARN, 0, (float)script_row(1, ACT_AT + WIND), 0), t.read_at = 8;
+                if (!t.name && t.asked_name < 5) start_script(c->id, NO_ID, ROW_DO, DO_NAME, 0, 0), t.asked_name++;
+                else if (count_first(c->id, &info) || learn_next(c->id, &t, known, &info)) t.read_at = 8;
             }
             // What there is to choose.
             Points points = points_of(&info);
-            FeatsLeft feats = feats_left(&info);
             Owned owned;
-            owned_by(&owned, &info, 0);
+            owned_by(&owned, &points, &info, 0);
             int flags = any_left(&points, &owned) ? SG_TALENT : 0;
-            int more = feats.any;
-            for (int k = 0; k < KINDS; k++) more |= feats.bonus[k];
-            flags |= (more ? SG_FEAT : 0) | (powers_left(&info) ? SG_POWER : 0);
+            points = feats_of(&info), owned_by(&owned, &points, &info, 1);
+            flags |= (any_left(&points, &owned) ? SG_FEAT : 0) | (powers_left(&info) ? SG_POWER : 0);
             s.flags = (u8)((s.flags & ~(SG_TALENT | SG_FEAT | SG_POWER)) | (t.learns[0] ? 0 : flags));
-            jedi_only = info.classes == IS_JEDI;
+            jedi_only = info.kinds == 1 && info.kind[0] == KIND_JEDI;
         }
     } else t.read_at++;
 
     int reflex = 0, fortitude = 0, nonheroic = 0;
-    for (int i = 0; i < 3; i++) {
-        int k = sheet.levels[i] ? class_of(sheet.classes[i]) : CLASSES;
+    Path path;
+    u8 kinds[ALL_KINDS];
+    if (ours) path_of(c->id, &sheet, t.name, &path); else { path.count = 0; for (int i = 0; i < 3; i++) if (sheet.classes[i] != 255) path.row[path.count] = sheet.classes[i], path.levels[path.count++] = sheet.levels[i]; }
+    if (ours) level_kinds(&path, kinds);
+    for (int i = 0; i < path.count; i++) {
+        int k = path.levels[i] && path.row[i] != 255 ? class_of(path.row[i]) : CLASSES;
         if (k >= CLASSES) continue;
         if (o->enemies && !ours && (c->id * 2654435761u >> 20) & 1) enemy_talents(&t, k, sheet.level);
         reflex = max(reflex, REFLEX[k]);
         fortitude = max(fortitude, FORTITUDE[k]);
-        if (k == MINION) nonheroic += sheet.levels[i];
+        if (k == MINION) nonheroic += path.levels[i];
     }
     int level = max(sheet.level - nonheroic, 0);
     int size = sheet.size == 4 ? 5 : sheet.size >= 5 ? 10 : 0;
@@ -967,7 +1141,20 @@ static void update(const Combatant *c, u32 now, u64 now64, const Options *o, con
     if (has(&t, F_ARMORED_DEFENSE)) best = max(best, armor + level / 2);
     if (has(&t, F_IMPROVED_ARMORED_DEFENSE)) best = max(best, body + armor / 2);
     ac += min(best - armor, 30);
-    int damage = o->half ? level / 2 : 0;
+    int damage = 0;
+    noting.on = c->id == note_id, noting.attack = noting.damage = 0;
+    if (noting.on) {
+        const Weapon *w = &sheet.weapons[0];
+        int class = path.count && path.row[path.count - 1] != 255 ? class_of(path.row[path.count - 1]) : CLASSES;
+        memset(&noted, 0, sizeof noted);
+        Fighter *n = &noted.f;
+        n->id = c->id, n->level = sheet.level, n->class = (u8)class, n->flags = ours ? FIGHTER_PARTY : 0, n->weapon = (u8)weapon, n->bab = (u8)min(sheet.bab, 255);
+        if (w->flags & 1) n->dice = w->a[5], n->die = w->a[6], n->bonus_dice = w->a[7], n->bonus_die = w->a[8], n->plus_damage = (i8)w->a[9], n->plus_attack = (i8)w->a[10], n->threat = w->a[12], n->times = w->a[13];
+        n->defense = sheet.defense, n->effects = sheet.attack_effects, n->strength = sheet.mods[0], n->dexterity = sheet.mods[1];
+    }
+    NOTE(WHY_TRACK);
+    damage = o->half ? level / 2 : 0;
+    NOTE(WHY_LEVEL);
 
     // The talents and feats that only change a number.
     int arts = has(&t, F_MARTIAL_ARTS_1) + has(&t, F_MARTIAL_ARTS_2) + has(&t, F_MARTIAL_ARTS_3);
@@ -976,16 +1163,23 @@ static void update(const Combatant *c, u32 now, u64 now64, const Options *o, con
     save += has(&t, F_IMPROVED_DEFENSES) + 2 * has(&t, F_RESIST_DARK_SIDE);
     if (weapon == SABER) ac += two && has(&t, F_JARKAI) ? 2 * saber : saber;
     else damage += 2 * has(&t, F_WEAPON_SPECIALIZATION);
+    NOTE(F_WEAPON_SPECIALIZATION);
     if (weapon == FISTS) damage += arts;
+    NOTE(F_MARTIAL_ARTS_1);
     if (weapon != BLASTER) damage += has(&t, F_MELEE_SMASH);
+    NOTE(F_MELEE_SMASH);
     if (weapon == BLASTER) {
         Actor foe;
         attack += has(&t, F_TRIGGER_WORK);
+        NOTE(F_TRIGGER_WORK);
         if (has(&t, F_POINT_BLANK_SHOT) && a.target != NO_ID && read_actor_summary(a.target, &foe) >= 0 && near(a.pos, foe.pos, 10))
             attack++, damage++;
+        NOTE(F_POINT_BLANK_SHOT);
         if (sheet.threat) damage += 2 * has(&t, F_GUN_CLUB);
+        NOTE(F_GUN_CLUB);
     }
     if (has(&t, F_SKIRMISHER) && runs) attack++;
+    NOTE(F_SKIRMISHER);
     for (u32 i = 0; i < sizeof PASSIVES / sizeof *PASSIVES; i++) {
         const Passive *p = &PASSIVES[i];
         if (!has(&t, p->feat)) continue;
@@ -1011,23 +1205,49 @@ static void update(const Combatant *c, u32 now, u64 now64, const Options *o, con
         case C_DEXTERITY: if (weapon == SABER) damage += max(sheet.mods[1] - sheet.mods[0], 0); break;
         }
         if (counts) ac += p->ac, attack += p->attack, save += p->save, damage += p->damage, tougher += p->threshold;
+        NOTE(p->feat);
+    }
+    // The features of the classes that grow with the levels: 1 at the second level, and up to 5.
+    if (ours) {
+        if (runs) ac += RANK(KIND_ACE_PILOT);
+        if (half_max(&a)) ac += RANK(KIND_OUTLAW);
+        ac += min(party->standing - 1, max(RANK(KIND_CRIME_LORD), RANK(KIND_OFFICER)));
+        if (weapon == BLASTER && (sheet.weapons[0].wield == 5 || sheet.weapons[0].wield == 6)) damage += RANK(KIND_GUNSLINGER);
+        NOTE(F_TRUSTY_SIDEARM);
+        if (first) damage += RANK(KIND_ASSASSIN);
+        NOTE(F_DEADLY_AIM);
+        if (first) damage += RANK(KIND_VANGUARD), attack += RANK(KIND_VANGUARD);
+        NOTE(F_SURPRISE_ATTACK);
+        save += RANK(KIND_INDEPENDENT_DROID);
+        tougher += 2 * RANK(KIND_MARTIAL_ARTS_MASTER);
+        if (party->share_by != NO_ID && party->share_by != c->id) attack += party->share, damage += party->share;
+        NOTE(F_SHARE_TALENT);
+        if (party->lead_by != NO_ID) ac += 2;
+        if (sheet.race == 5) attack += party->network, damage += party->network, ac += party->network;
+        NOTE(F_NETWORKED_MIND);
+        if (t.foe && a.target == t.foe) attack += max(RANK(KIND_BOUNTY_HUNTER), 1), ac += max(RANK(KIND_BOUNTY_HUNTER), 1);
+        NOTE(F_FAMILIAR_FOE);
     }
     s.threshold = (u16)(s.threshold + tougher);
     for (int i = 0; i < BUFFS; i++) {
         if (!t.buff_of[i]) continue;
         if (passed(now, t.buff[i].until)) { t.buff_of[i] = 0; continue; }
         ac += t.buff[i].ac, attack += t.buff[i].attack, save += t.buff[i].save, damage += t.buff[i].damage;
+        NOTE(feat_of(t.buff_of[i]));
     }
     if (!passed(now, t.open_until)) ac -= 2;
     if (ours) {
         damage += party->damage;
+        NOTE(F_IGNITE_FERVOR);
         if (party->cover_by != NO_ID && party->cover_by != c->id) ac++;
         if (party->team_by != NO_ID && party->team_by != c->id) ac++;
         if (party->fame_by != NO_ID && party->fame_by != c->id) damage++;
+        NOTE(F_SHARED_NOTORIETY);
     } else {
         int fear = 0;
         for (int i = 0; i < party->fears; i++) if (party->fear[i].level >= sheet.level && near(a.pos, party->fear[i].at, 10)) fear = max(fear, party->fear[i].much);
         attack -= fear;
+        NOTE(F_INSPIRE_FEAR_1);
     }
     if (t.more & TM_MELEE_HIT) {
         t.more &= (u8)~TM_MELEE_HIT;
@@ -1042,6 +1262,8 @@ static void update(const Combatant *c, u32 now, u64 now64, const Options *o, con
     m.actor = c->id;
     int extra = !passed(now, t.extra_until), was_extra = (t.more & TM_EXTRA) != 0;
     ac = max(min(ac, 60), -60), attack = max(min(attack, 60), -60), save = max(min(save, 60), -60), damage = max(min(damage, 60), -60);
+    if (noting.on) noted.f.attack = (i8)attack, noted.f.damage = (i8)damage;
+    noting.on = 0;
     if (ac != s.ac || attack != s.attack || save != s.save || damage != s.damage || extra != was_extra || passed(now + 1500, s.until)) {
         u64 end = (now64 / 1000 + CHANGES_S) * 1000 + MARK_MS;
         if (!passed((u32)end, s.until + 1000)) end += (s.until + 1000) - (u32)end;
@@ -1078,11 +1300,18 @@ static void update(const Combatant *c, u32 now, u64 now64, const Options *o, con
     }
     if (s.step == 4 && old.step != 4 && !has(&t, F_SUREFOOTED)) start_script(c->id, NO_ID, ROW_DO, DO_SLOW, 50, (float)max((int)(s.recover - now), 0) / 1000.0f);
     if (t.more & TM_SLOW) t.more &= (u8)~TM_SLOW, start_script(c->id, NO_ID, ROW_DO, DO_SLOW, 50, 6), add_buff(&t, BY_SLOW, now, 6, 0, 0, 0, 0);
+    int flow_ = 0;
+    if (ours && has(&t, F_FORCE_TECHNIQUE)) for (int i = 0; i < 4; i++) { static const u8 K[4] = {KIND_FORCE_ADEPT, KIND_JEDI_KNIGHT, KIND_SITH_APPRENTICE, KIND_IMPERIAL_KNIGHT}; int n = kinds[K[i]]; flow_ = max(flow_, n < 2 ? 0 : 1 + (n >= 6) + (n >= 10)); }
     int speed = 15 * has(&t, F_LONG_STRIDE) + 10 * has(&t, F_JUGGERNAUT) + 10 * has(&t, F_SOKAN) + 10 * has(&t, F_FLEET_FOOTED);
-    if (speed && passed(now, t.speed_at)) start_script(c->id, NO_ID, ROW_DO, DO_SPEED, (float)speed, 120), t.speed_at = now + 120000;
+    int skill = ours ? max(2 * RANK(KIND_IMPROVISER), RANK(KIND_CHARLATAN)) : 0;
+    if ((speed || skill) && passed(now, t.speed_at)) {
+        if (speed) start_script(c->id, NO_ID, ROW_DO, DO_SPEED, (float)speed, 120);
+        if (skill) start_script(c->id, NO_ID, ROW_DO, DO_SKILLS, (float)skill, 120);
+        t.speed_at = now + 120000;
+    }
 
     // Force points that come back in a fight: a hundredth for each step of time.
-    int flow = has(&t, F_TELEKINETIC_POWER) + has(&t, F_FORCE_POWER_ADEPT) + has(&t, F_EMBRACE_DARK_SIDE) + has(&t, F_DARK_SIDE_ADEPT) + has(&t, F_DARK_SIDE_MASTER) + has(&t, F_STRONG_IN_THE_FORCE);
+    int flow = flow_ + has(&t, F_TELEKINETIC_POWER) + has(&t, F_FORCE_POWER_ADEPT) + has(&t, F_EMBRACE_DARK_SIDE) + has(&t, F_DARK_SIDE_ADEPT) + has(&t, F_DARK_SIDE_MASTER) + has(&t, F_STRONG_IN_THE_FORCE);
     if (flow && fights && (now / 250) % 12 == 0) s.fp = (i16)min(s.fp + flow * 10, 30000);
 
     if (o->wind_companions && ours && !(c->side & SIDE_PLAYER) && fights && catch_wind(&s, &t, &a, &sheet, now, o->wind)) wind_extras(c->id, &s, &t, now), flash(c->id, c->id, X_WIND, FLASH_USED);
@@ -1105,7 +1334,10 @@ static void tell_stats(u32 id, const Actor *a, const Sheet *sheet, const Talents
     x->heal = (i16)(points + points * (50 * has(t, F_FORCE_RECOVERY) + 25 * has(t, F_FAST_SURGE) + 50 * has(t, F_IMPETUOUS_MOVE)) / 100);
     x->wind = passed(now, s.wind_at) ? 0 : (u16)min((int)((s.wind_at - now + 999) / 1000), 60000);
     x->ac = s.ac, x->attack = s.attack, x->save = s.save, x->damage = s.damage;
-    x->words = (i8)(5 + sheet->mods[5] + (has(t, F_FORCE_PERSUASION) ? max(sheet->mods[4], 0) : 0) + 2 * has(t, F_NOTORIOUS) + 2 * has(t, F_FORCE_OF_PERSONALITY));
+    Path path;
+    u8 kinds[ALL_KINDS];
+    path_of(id, sheet, t->name, &path), level_kinds(&path, kinds);
+    x->words = (i8)(5 + sheet->mods[5] + (has(t, F_FORCE_PERSUASION) ? max(sheet->mods[4], 0) : 0) + 2 * has(t, F_NOTORIOUS) + 2 * has(t, F_FORCE_OF_PERSONALITY) + (has(t, F_SWINDLE) ? RANK(KIND_CHARLATAN) : 0));
     x->half = (i8)(o->half ? s.threshold ? sheet->level / 2 : 0 : 0);
     x->step = s.step, x->recover = (u8)(s.step ? seconds_to(now, s.recover) : 0), x->level = sheet->level, x->bab = (u8)min(sheet->bab, 255);
     for (int f = 0; f < ENTRIES; f++) if (bit(known, f)) { if (is_talent(f)) x->talents++; else if (is_feat(f)) x->feats++; else x->powers++; }
@@ -1145,7 +1377,8 @@ static void orders(u32 now, const Options *o, const Combatant *all, int count, u
             if (speaks != heard) {
                 t.more ^= TM_HEARD;
                 int said = (int)(sheet.immunity >> 36 & 511), act = said - script_row(1, ACT_AT);
-                if (speaks && said > 0 && said <= MOST_NAMES + 1) t.name = (u8)said;
+                act = speaks ? act_at(act) : -1;
+                if (speaks && said > 0 && said <= NAME_PLAYER) t.name = (u8)said;
                 if (speaks && act >= 0 && act < ACTS) t.order = (u8)(act + 1), t.order_by = all[i].id;
                 write_component(all[i].id, 1, &t, sizeof t);
             }
@@ -1189,6 +1422,14 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
     o.companions = SETTING("companions_talents", 1);
     o.window = SETTING("add_up_seconds", 10);
 
+    if (in->tag == TAG_NAME && in->len >= 8) {
+        // The report of the fight wants to know what somebody is called. An opponent asks, because
+        // what a character does to himself never comes to kjk_on_damage.
+        u32 who[2];
+        memcpy(who, (const u8 *)in + sizeof *in, 8);
+        start_script(who[1], who[0], ROW_DO, DO_TELL, 0, 0);
+        return 0;
+    }
     if (in->tag == TAG_CLASS || in->tag >= TAG_LEARN) {
         // The menus. The talent menu works while the game is paused.
         const u8 *said = (const u8 *)in + sizeof *in;
@@ -1204,7 +1445,33 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
         if (in->tag != TAG_CLASS) {
             Talents mine;
             if (read_component(actor, 1, &mine, sizeof mine) != sizeof mine) return 0;
-            int press = in->tag - TAG_WHO;
+            int press = in->tag - TAG_WHO, tag = in->tag;
+            // The game's own pages show the player's character first, and a portrait shows another one.
+            // Their order is that of the party, beginning with the one that the player controls.
+            if (tag == TAG_HOME) { mine.viewed = 0, write_component(actor, 1, &mine, sizeof mine); return 0; }
+            if (tag == TAG_NEXT || tag == TAG_NEXT + 1) {
+                u32 row_of_party[3] = {actor, NO_ID, NO_ID};
+                int n = 1, own = 0, viewed = 0, k = tag - TAG_NEXT;
+                for (int i = 1; i < people; i++) if (name_of(members[i]) == NAME_PLAYER) own = i;
+                if (own) {
+                    // The party goes round: first those after the controlled one, then the player's own
+                    // character, and then those before it.
+                    int before = 0;
+                    for (int i = 1; i < people; i++) if (i != own && members[i] < actor) before = i;
+                    if (!before && people > 2) row_of_party[n++] = members[3 - own];
+                    row_of_party[n++] = members[own];
+                    if (before) row_of_party[n++] = members[before];
+                } else for (int i = 1; i < people; i++) row_of_party[n++] = members[i];
+                for (int i = 0; i < n; i++) if (row_of_party[i] == mine.viewed) viewed = i;
+                for (int i = 0; i < n; i++) if (i != viewed && !k--) { mine.viewed = row_of_party[i]; break; }
+                mine.page_of = mine.viewed;
+                write_component(actor, 1, &mine, sizeof mine);
+                return 0;
+            }
+            if ((tag >= TAG_BUTTONS && tag <= TAG_STATS + 2 && tag != TAG_BUTTONS + 1 && tag != TAG_BUTTONS + 2) || tag == TAG_LEVEL) {
+                // A menu opens about the character that the page shows.
+                mine.page_of = mine.viewed ? mine.viewed : actor, write_component(actor, 1, &mine, sizeof mine);
+            }
             if (press >= 0 && press < people) mine.page_of = members[press], write_component(actor, 1, &mine, sizeof mine);
             for (int i = 1; i < people; i++) if (members[i] == mine.page_of) chosen = i;
             actor = members[chosen];
@@ -1221,41 +1488,56 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
         Talents t;
         u32 known[KNOWN32];
         if (read_component(actor, 1, &t, sizeof t) != sizeof t) return 0;
+        share_careers(all, count);
         known_feats(actor, known);
-        int waiting = 0;
         talents_of(actor, &sheet, known, &tell.info);
-        int marks = tell.info.marks;
+        // The game goes on by a step for each input while a menu is open, so what was chosen can come now.
+        if (t.learns[0] && a.combat_until <= now64) learn_next(actor, &t, known, &tell.info), write_component(actor, 1, &t, sizeof t);
+        int waiting = 0;
         while (waiting < QUEUE && t.learns[waiting]) {
             int f = t.learns[waiting++] - 1;
-            tell.info.marks = (u8)(marks = marks_with(&tell.info, f));
             put(known, f), put(tell.info.has, f);
         }
-        if (waiting) talents_of(actor, &sheet, known, &tell.info), tell.info.marks = (u8)marks;
         if (in->tag == TAG_LEARN && wanted < ENTRIES && waiting < QUEUE && may_learn(&tell.info, wanted)) {
             int pays;
             if (is_power(wanted)) pays = powers_left(&tell.info) > 0;
-            else if (is_feat(wanted)) {
-                FeatsLeft left = feats_left(&tell.info);
-                pays = left.any || bonus_pays(&left, wanted);
-                marks = marks_with(&tell.info, wanted);
-            } else {
-                Points points = points_of(&tell.info);
+            else {
+                int feats = is_feat(wanted);
+                Points points = feats ? feats_of(&tell.info) : points_of(&tell.info);
                 Owned owned;
-                owned_by(&owned, &tell.info, 0);
-                pays = can_pay(&points, &owned, mask_of(wanted), 0);
+                owned_by(&owned, &points, &tell.info, feats);
+                pays = can_pay(&points, &owned, mask_of(&tell.info, wanted), feats);
             }
             if (pays) {
-                // It comes when the game goes on (update).
-                t.learns[waiting] = (u16)(wanted + 1), put(known, wanted);
+                t.learns[waiting++] = (u16)(wanted + 1), put(known, wanted);
                 write_component(actor, 1, &t, sizeof t);
-                talents_of(actor, &sheet, known, &tell.info), tell.info.marks = (u8)marks;
             }
         }
-        if (in->tag == TAG_STATS || in->tag >= TAG_WHO) tell_stats(actor, &a, &sheet, &t, known, now, &o);
+        if (waiting) talents_of(actor, &sheet, known, &tell.info);
+        find_full(actor, &sheet, &tell.info);
+        if (in->tag == TAG_PICK && wanted < OPTIONS && may_take(&tell.info, wanted) == TAKE_OK) {
+            // The next level goes to this class. A script adds its row, which has no level yet.
+            Path path;
+            path_of(actor, &sheet, t.name, &path);
+            int k = row_for(&path, wanted);
+            int new_ = !path.count || k != path.row[path.count - 1];
+            if (k >= 0) {
+                Careers c;
+                if (new_ && sheet.classes[2] != 255 && read_careers(actor, &c) && c.count < MOST_HELD) {
+                    Held h = {t.name, (u8)k, 0};
+                    c.held[c.count++] = h, c.change++;
+                    keep_careers(&c, all, count);
+                }
+                start_script(actor, NO_ID, ROW_DO, DO_CLASS, (float)k, (float)new_);
+            }
+            tell.info.last = (u8)wanted, tell.info.last_kind = OPTION[wanted].kind;
+        }
+        tell.info.waiting = (u8)waiting;
+        if (in->tag == TAG_STATS || (in->tag >= TAG_WHO && in->tag < TAG_LEVEL)) tell_stats(actor, &a, &sheet, &t, known, now, &o);
         for (int i = 0; i < people; i++) {
             Talents his;
-            tell.info.party[i] = 1;
-            if (i && read_component(members[i], 1, &his, sizeof his) == sizeof his) tell.info.party[i] = (u8)(his.name > 1 ? his.name + 1 : 2);
+            int known_ = read_component(members[i], 1, &his, sizeof his) == sizeof his;
+            tell.info.party[i] = (u8)(!known_ || !his.name ? (i ? 2 : 1) : his.name == NAME_PLAYER ? 1 : his.name + 1);
         }
         tell.info.chosen = (u8)chosen;
         // The menu hears which button it was, and what the character knows now.
@@ -1274,13 +1556,15 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
     if (in->tag == TAG_BEAT) {
         orders(now, &o, all, count, actor, aim);
         if (flashes.f.count) send(&flashes.n, 4, 4 + (int)flashes.f.count * (int)sizeof(Flash));
+    if (rolls.r.count) send(&rolls.n, 7, 4 + (int)rolls.r.count * (int)sizeof(Roll));
         return 0;
     }
 
     // First the party: what each member does for the others.
     Party party;
     memset(&party, 0, sizeof party);
-    party.cover_by = party.team_by = party.fame_by = NO_ID;
+    party.cover_by = party.team_by = party.fame_by = party.share_by = party.lead_by = NO_ID;
+    share_careers(all, count);
     for (int i = 0; i < count; i++) {
         u16 side = all[i].side;
         Talents t;
@@ -1294,6 +1578,15 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
         if (has(&t, F_COVER_FIRE) && side & SIDE_FIGHTS && read_combat_sheet(all[i].id, &sheet) >= 0 && sheet.weapons[0].delivery == BLASTER) party.cover_by = all[i].id;
         if (has(&t, F_ONE_FOR_THE_TEAM)) party.team_by = all[i].id;
         if (has(&t, F_SHARED_NOTORIETY)) party.fame_by = all[i].id;
+        party.standing++;
+        if (has(&t, F_LEAD_INFILTRATOR)) party.lead_by = all[i].id;
+        if ((has(&t, F_SHARE_TALENT) || has(&t, F_NETWORKED_MIND)) && read_combat_sheet(all[i].id, &sheet) >= 0) {
+            Path path;
+            u8 kinds[ALL_KINDS];
+            path_of(all[i].id, &sheet, t.name, &path), level_kinds(&path, kinds);
+            if (has(&t, F_SHARE_TALENT)) party.share_by = all[i].id, party.share = 1 + (kinds[KIND_OFFICER] >= 6);
+            if (has(&t, F_NETWORKED_MIND)) party.network = 1 + (kinds[KIND_DROID_COMMANDER] >= 6);
+        }
         if (has(&t, F_INSPIRE_FEAR_1) && party.fears < 4 && read_actor_summary(all[i].id, &a) >= 0) {
             memcpy(party.fear[party.fears].at, a.pos, sizeof a.pos);
             party.fear[party.fears].level = t.level;
@@ -1306,6 +1599,12 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
             if (all[i].side & SIDE_PARTY && all[i].side & SIDE_FIGHTS && all[i].side & SIDE_ALIVE && !(all[i].side & (SIDE_PLAYER | SIDE_DOWNED))) act_alone(&all[i], now, all, count);
     // The party first. kjk throws away everything that a call did when the call takes too long,
     // so in a great battle each call looks at a part of the others, and the next call goes on.
+    // One fighter in each pulse says what its bonuses are made of.
+    int fighting = 0, turn = 0;
+    for (int i = 0; i < count; i++) fighting += all[i].side & SIDE_FIGHTS && all[i].side & SIDE_ALIVE && !(all[i].side & SIDE_DOWNED);
+    note_id = NO_ID, noted.f.id = 0;
+    if (fighting) turn = (int)(now / 250 % (u32)fighting);
+    for (int i = 0; i < count && fighting; i++) if (all[i].side & SIDE_FIGHTS && all[i].side & SIDE_ALIVE && !(all[i].side & SIDE_DOWNED) && !turn--) note_id = all[i].id;
     for (int i = 0; i < count; i++)
         if (all[i].side & SIDE_PARTY && all[i].side & SIDE_ALIVE && !(all[i].side & SIDE_DOWNED)) update(&all[i], now, now64, &o, &party);
     int others = 0, from = (int)((now / 250 * MOST_OTHERS) % (u32)max(count, 1));
@@ -1327,7 +1626,11 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
             show_all(all[i].id, &t, &s, now);
         }
     send(&live.n, 3, 4 + (int)live.l.count * (int)sizeof(Runs));
+    // kjk sends 512 bytes of a mod in a step, and the hits of the step need some of them.
+    int bytes = 28 + noted.f.count * (int)sizeof(Part);
+    if (note_id != NO_ID && noted.f.id == note_id && bytes + (int)live.l.count * (int)sizeof(Runs) + (int)flashes.f.count * (int)sizeof(Flash) <= 340) send(&noted.n, 8, bytes);
     if (flashes.f.count) send(&flashes.n, 4, 4 + (int)flashes.f.count * (int)sizeof(Flash));
+    if (rolls.r.count) send(&rolls.n, 7, 4 + (int)rolls.r.count * (int)sizeof(Roll));
     return 0;
 }
 
@@ -1335,13 +1638,25 @@ EXPORT(kjk_on_action) i32 kjk_on_action(const ActionCtx *in, u32 in_len, EffectC
 // Every hit. Damage that reaches the threshold moves the target one step down the track, and
 // the talents of the attacker can move it further.
 enum { BY_THRESHOLD = 1, BY_AIM = 2, BY_TRICK = 4, STOPPED = 8 };
+static struct { u32 magic, count; u8 seat, r; u16 tag, len, pad; union { Hit hit; Called called; }; } told;  // a notice after the output of a hit
+static void because(int feat, int amount, int how)
+{
+    if (!amount) return;
+    for (int i = 0; i < MOST_WHYS; i++) if (!told.hit.why[i].feat) { Why w = {(u16)(feat + 1), (i8)max(min(amount, 127), -127), (u8)how}; told.hit.why[i] = w; return; }
+}
+static void tell_after(u8 *out, u32 out_len, u32 at, int tag, int len)
+{
+    told.magic = 0x4E4F5443, told.count = 1, told.seat = 255, told.r = 0, told.tag = (u16)tag, told.len = (u16)len, told.pad = 0;
+    if (at + 16 + (u32)len <= out_len) memcpy(out + at, &told, 16 + (__SIZE_TYPE__)len);
+}
 EXPORT(kjk_on_damage) i32 kjk_on_damage(const DamageCtx *in, u32 in_len, u8 *out, u32 out_len)
 {
     const u8 *at = (const u8 *)in + sizeof *in + in->lasting * 32, *end = (const u8 *)in + in_len;
-    Saga s;
+    Saga s, his;
     Talents t, by;
     int found = 0;
     memset(&s, 0, sizeof s);
+    memset(&his, 0, sizeof his);
     memset(&t, 0, sizeof t);
     memset(&by, 0, sizeof by);
     for (int i = 0; i < in->comps && at + sizeof(CompHeader) <= end; i++) {
@@ -1350,20 +1665,43 @@ EXPORT(kjk_on_damage) i32 kjk_on_damage(const DamageCtx *in, u32 in_len, u8 *out
         if (h->entity == in->target && h->index == 0 && h->len == sizeof s) memcpy(&s, body, sizeof s), found |= 1;
         if (h->entity == in->target && h->index == 1 && h->len == sizeof t) memcpy(&t, body, sizeof t), found |= 2;
         if (h->entity == in->attacker && h->index == 1 && h->len == sizeof by) memcpy(&by, body, sizeof by);
+        if (h->entity == in->attacker && h->index == 0 && h->len == sizeof his) memcpy(&his, body, sizeof his);
         at += sizeof *h + ((h->len + 3) & ~3);
     }
     if (in->damage <= 0) return 0;
+    // A name: a script puts its letters into numbers that run for a moment on the target, and calls for a look at them.
+    if (row[ROW_DO] != 65535 && in->spell == row[ROW_DO]) {
+        memset(&told.called, 0, sizeof told.called);
+        const u8 *e = (const u8 *)in + sizeof *in;
+        int letters = 0;
+        for (int i = 0; i < in->lasting; i++, e += 32) {
+            i16 amount;
+            memcpy(&amount, e + 22, 2);
+            if (amount > 5000 && e[25] < 8) told.called.part = amount > 15000, told.called.two[e[25]] = (u16)(amount - (amount > 15000 ? 15000 : 5000)), letters++;
+        }
+        if (letters) {
+            u32 none = 0;
+            told.called.id = in->target;
+            memcpy(out, &none, 4);
+            tell_after(out, out_len, 16, 9, sizeof(Called));
+            return 0;
+        }
+    }
+    memset(&told.hit, 0, sizeof told.hit);
     u32 now = (u32)in->now, scale = 1000;
     int damage = in->damage;
 
     // An ability (override/sge_act.nss). The next pulse does the rest.
-    int used = row[ROW_ACTS] != 65535 ? place_of(in->spell) - ACT_AT : -1;
+    int used = row[ROW_ACTS] != 65535 ? act_at(place_of(in->spell) - ACT_AT) : -1;
     if (used >= 0 && used < ACTS) {
         t.order = (u8)(used + 1), t.order_by = in->attacker;
         scale = 0;
         goto done;
     }
-    if (found != 3 || !(s.flags & SG_KNOWN)) return 0;
+    told.hit.by = in->attacker, told.hit.target = in->target, told.hit.base = told.hit.end = in->damage, told.hit.spell = in->spell;
+    told.hit.source = in->source, told.hit.delivery = in->delivery, told.hit.type = in->type, told.hit.points = in->source ? 0 : his.damage;
+    if (found != 3 || !(s.flags & SG_KNOWN)) { tell_after(out, out_len, 16, 6, sizeof(Hit)); return 0; }
+    int was = s.step;
     int weapon = in->source == 0, ranged = in->delivery == BLASTER, saber = in->delivery == SABER, extra = 0;
 
     // One swing of a lightsaber can touch its target several times. The touches within a
@@ -1375,6 +1713,7 @@ EXPORT(kjk_on_damage) i32 kjk_on_damage(const DamageCtx *in, u32 in_len, u8 *out
         u32 *ready = ranged ? &t.deflect_at : &t.block_at;
         if (weapon && t.more & TM_SABER && !(t.bits & TL_OPEN) && has(&t, ranged ? F_DEFLECT : F_BLOCK) && (!*ready || passed(now, *ready))) {
             t.reasons = STOPPED;
+            because(ranged ? F_DEFLECT : F_BLOCK, 100, BY_LESS);
             flare(&t, ranged ? F_DEFLECT : F_BLOCK);
             *ready = now + (has(&t, F_SHII_CHO) ? 5000 : 8000) - (has(&t, F_SORESU) ? 2000 : 0);
             if (ranged && has(&t, F_REDIRECT_SHOT)) t.owed |= OW_REDIRECT, t.owed_to = in->attacker;
@@ -1383,35 +1722,41 @@ EXPORT(kjk_on_damage) i32 kjk_on_damage(const DamageCtx *in, u32 in_len, u8 *out
         // Extra damage counts once for each attack.
         if (weapon) {
             int open = t.bits & TL_OPEN;
-            if (!ranged && has(&by, F_DARK_SIDE_SCOURGE) && t.bits & TL_DARK) extra += max(by.charisma, 1);
-            if (has(&by, F_DARK_SCOURGE) && t.bits & TL_FAITH) extra += 2;
+            if (!ranged && has(&by, F_DARK_SIDE_SCOURGE) && t.bits & TL_DARK) extra += max(by.charisma, 1), because(F_DARK_SIDE_SCOURGE, max(by.charisma, 1), BY_POINTS);
+            if (has(&by, F_DARK_SCOURGE) && t.bits & TL_FAITH) extra += 2, because(F_DARK_SCOURGE, 2, BY_POINTS);
             if (open && has(&by, F_SNEAK_ATTACK_1)) flare(&t, F_SNEAK_ATTACK_1);
-            if (open) extra += 3 * (has(&by, F_SNEAK_ATTACK_1) + has(&by, F_SNEAK_ATTACK_2) + has(&by, F_SNEAK_ATTACK_3)) + (has(&by, F_CHANNEL_AGGRESSION) ? by.level / 2 : 0);
-            if (by.more & TM_PARTY && t.mark && !passed(now, t.mark_until)) extra += t.mark;
+            int sneak = open ? 3 * (has(&by, F_SNEAK_ATTACK_1) + has(&by, F_SNEAK_ATTACK_2) + has(&by, F_SNEAK_ATTACK_3)) : 0, rage = open && has(&by, F_CHANNEL_AGGRESSION) ? by.level / 2 : 0;
+            extra += sneak + rage;
+            because(F_SNEAK_ATTACK_1, sneak, BY_POINTS), because(F_CHANNEL_AGGRESSION, rage, BY_POINTS);
+            if (by.more & TM_PARTY && t.mark && !passed(now, t.mark_until)) extra += t.mark, because(WHY_MARK, t.mark, BY_POINTS);
             for (u32 i = 0; i < sizeof EXTRAS / sizeof *EXTRAS; i++) {
                 const Extra *x = &EXTRAS[i];
-                if (has(&by, x->feat) && (x->when == H_OPEN ? open : x->when == H_DOWN ? s.step > 0 : t.bits & (x->when == H_DROID ? TL_DROID : TL_DARK))) extra += x->damage;
+                if (has(&by, x->feat) && (x->when == H_OPEN ? open : x->when == H_DOWN ? s.step > 0 : t.bits & (x->when == H_DROID ? TL_DROID : TL_DARK))) extra += x->damage, because(x->feat, x->damage, BY_POINTS);
             }
-            if (has(&by, F_EXPERT_TRACKER) && t.more & TM_RUNS) extra += 2;
+            if (has(&by, F_EXPERT_TRACKER) && t.more & TM_RUNS) extra += 2, because(F_EXPERT_TRACKER, 2, BY_POINTS);
         }
     }
     if (t.reasons & STOPPED && weapon) { scale = 0; goto done; }
+    // Force powers of somebody who knows a secret of the Force, and explosives of a Saboteur.
+    if (in->source == 1 && has(&by, F_FORCE_SECRET)) scale = 1250, damage += damage / 4, because(F_FORCE_SECRET, 25, BY_MORE);
+    if (in->source == 3 && has(&by, F_DESTRUCTIVE)) scale = 1500, damage += damage / 2, because(F_DESTRUCTIVE, 50, BY_MORE);
     if (extra) {
         scale = 1000 + (u32)(extra * 100000 / damage);
         scale = scale > 4000 ? 4000 : scale;
         damage += extra * 100;
     }
-    if (in->source == 3 && has(&t, F_EVASION)) scale /= 2, damage /= 2, flare(&t, F_EVASION);
+    if (in->source == 3 && has(&t, F_EVASION)) scale /= 2, damage /= 2, flare(&t, F_EVASION), because(F_EVASION, 50, BY_LESS);
     if (!passed(now, t.soak_until) && t.soaked < t.soak) {
         // Damage Reduction: up to so many points of each attack.
         int less = min(t.soak - t.soaked, damage / 100);
         t.soaked = (u8)(t.soaked + less);
+        because(WHY_SOAK, less, BY_SOAK);
         scale = (u32)((u64)scale * (u32)max(damage - less * 100, 0) / (u32)damage);
         damage -= less * 100;
     }
     int before = s.sum;
     s.sum = (u16)min(before + damage / 10, 60000);
-    if (has(&t, F_FORCE_FORTIFICATION) && s.sum >= s.threshold * 20 && (!t.fortify_at || passed(now, t.fortify_at))) scale /= 2, t.fortify_at = now + 60000, flare(&t, F_FORCE_FORTIFICATION);
+    if (has(&t, F_FORCE_FORTIFICATION) && s.sum >= s.threshold * 20 && (!t.fortify_at || passed(now, t.fortify_at))) scale /= 2, t.fortify_at = now + 60000, flare(&t, F_FORCE_FORTIFICATION), because(F_FORCE_FORTIFICATION, 50, BY_LESS);
 
     // An attack that reaches the threshold moves the target. Many attacks here are much smaller
     // than at a table, so small ones that follow each other add up until they reach it.
@@ -1425,12 +1770,12 @@ EXPORT(kjk_on_damage) i32 kjk_on_damage(const DamageCtx *in, u32 in_len, u8 *out
             t.pool = 0;
             if (has(&t, F_MILITARY_TRAINING) && !(t.bits & TL_SPARED)) t.bits |= TL_SPARED, flare(&t, F_MILITARY_TRAINING);
             else {
-                steps = 1, t.reasons |= BY_THRESHOLD;
+                steps = 1, t.reasons |= BY_THRESHOLD, told.hit.flags |= HIT_REACHED;
                 if (single && s.sum < s.threshold * 10) flare(&t, F_DEVASTATING_ATTACK);
                 if (weapon) {
                     if (!ranged && has(&by, F_STUNNING_STRIKE)) steps++, flare(&t, F_STUNNING_STRIKE);
                     if (saber && has(&by, F_WICKED_STRIKE) && s.sum * 2 >= limit * 3) steps += 2, flare(&t, F_WICKED_STRIKE);
-                    if (saber && has(&by, F_SEVERING_STRIKE)) steps++, scale = scale / 2, flare(&t, F_SEVERING_STRIKE);
+                    if (saber && has(&by, F_SEVERING_STRIKE)) steps++, scale = scale / 2, flare(&t, F_SEVERING_STRIKE), because(F_SEVERING_STRIKE, 50, BY_LESS);
                     if (ranged && has(&by, F_KNOCKDOWN_SHOT)) t.bits |= TL_FELL, flare(&t, F_KNOCKDOWN_SHOT);
                     if (by.bits & TL_ZEAL) steps++, flare(&t, F_INSPIRE_ZEAL);
                     if (has(&by, F_CRIPPLING_STRIKE)) t.more |= TM_SLOW, flare(&t, F_CRIPPLING_STRIKE);
@@ -1465,6 +1810,10 @@ done:;
     memcpy(out + 28, &s, sizeof s);
     memcpy(out + 28 + sizeof s, &w2, sizeof w2);
     memcpy(out + 36 + sizeof s, &t, sizeof t);
+    if (used >= 0 && used < ACTS) return 0;
+    told.hit.end = (i32)((long long)in->damage * scale / 1000), told.hit.was = (u8)was, told.hit.step = s.step, told.hit.threshold = s.threshold;
+    if (!scale) told.hit.flags |= HIT_STOPPED;
+    tell_after(out, out_len, 36 + sizeof s + sizeof t, 6, sizeof(Hit));
     return 0;
 }
 
